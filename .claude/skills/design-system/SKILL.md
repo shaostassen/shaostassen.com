@@ -60,6 +60,13 @@ site, make it earn its place with craft, not decoration.
   In practice: `--animate-fade-up` is 250 ms, hover transitions are
   `duration-200`, and the nav's hide-on-scroll `duration-300` is the
   slowest thing on the site. `/styleguide` documents all three.
+- **One exception to "nothing loops, nothing autoplays" (S14.7): card preview
+  clips.** A muted loop plays while a pointer is over a project card or keyboard
+  focus is on it, and stops when either leaves. It never plays on load, never
+  for `prefers-reduced-motion`, and never on devices without hover (touch keeps
+  the still cover). `preload="none"`, so nothing downloads until the first
+  hover. One delegated listener (`ClipPreviews`, mounted in the root layout)
+  drives all of them; do not add a hydrated component per card.
 - Every animation is gated by `prefers-reduced-motion: reduce` — reduced
   users get instant, opacity-only or no transitions. No exceptions.
 
@@ -116,8 +123,32 @@ The site's work is its visuals, so a project card leads with media.
 - **Never an `<article>` (or other sectioning element) inside the card `<a>`.**
   A link's name is computed from its content and a sectioning element is
   skipped, leaving the link with no accessible name. A smoke test pins this.
+- **A preview clip is optional** (`clip:` in frontmatter, produced by
+  `scripts/make-previews.mjs` from the project's own recording or a live
+  instrument). Cards render it as plain server markup (`ProjectClip`).
+- **`/projects` has a grid and a list** (`?view=list`), plus "featured only"
+  (`?featured=1`). Defaults add no URL params. The list is one link per row with
+  an `h3` title, so link names and the page outline match the grid.
+- **`.defer-render` goes on the card body inside the link, never on the link.**
+  `content-visibility` implies paint containment and would clip the focus ring.
 - **Home page: lead, then list.** `src/content/data/home.ts` names the lead
   projects; the first renders as the `feature` card, the rest as `ProjectRow`s.
+
+## Case studies and notes (S14.9, S14.11)
+
+- **A case study is a header, then a two-column body at `xl`.** One DOM
+  instance: `AtAGlance` (metrics, tags, links, reading time, contents) sits
+  between the header and the prose, and the page grid moves that same element
+  into a sticky right column. Never render it twice; every metric would appear
+  twice on the page.
+- **Headings get ids through `H2` (`MdxHeading`).** The contents list comes from
+  the MDX source and the ids from the rendered text; both go through
+  `slugify` in `src/lib/headings.ts`, and a smoke test checks every contents
+  link lands on a heading.
+- **Notes** (`src/content/notes/*.mdx`) are short, dated, and only restate what
+  a case study or repo already records. `project:` must name a real project;
+  the build fails otherwise. They render at `/notes`, appear in `/feed.xml`,
+  and register through `src/lib/routes.ts` like every other route.
 
 ## Exemptions
 

@@ -44,9 +44,15 @@ here. Per-story working logs live in `log/`.
 | S14.1 | E14  | Project covers and image-led cards | done | seven real covers (instrument screenshots, game/plot frames, own photo) via committed `scripts/make-covers.mjs`; projects with no honest visual get a readout tile of their headline metric; card copy 14 → 16 px, tags capped at three; `cover` is `{src, alt}` so alt cannot be forgotten; found and fixed a real defect — an `<article>` inside the card link left it with **no accessible name** while looking fine and passing axe, now pinned by a test confirmed to fail on the defective build; see `docs/log/S14.1.md` |
 | S14.2 | E14  | Home restructure: hero, lead trio, compact list | done | name 52 → 80 px; one wide feature card + two image cards + six compact rows + "all projects"; page 4124 → 3773 px at 1440 and 7504 → 6403 at 375; lead set typed in `src/content/data/home.ts` and throws on an unknown slug; home Lighthouse 97/100/100/100 |
 | S14.3 | E14  | Scale and depth: container, hero token, border | done | `Container` 5xl → 6xl, `text-hero` token, light border darkened, `/projects` three columns, design-system skill updated; `/projects` held at 92 with seven images added; fonts reviewed and deliberately kept |
-| S14.4 | E14  | Case-study layout: cover at top, "at a glance" column, large metrics | todo | planned in `docs/REDESIGN.md` |
+| S14.4 | E14  | Case-study layout: cover at top, "at a glance" column, large metrics | doing | at-a-glance column built in S14.11; cover image at the top of the case study still open |
 | S14.5 | E14  | About, Coursework, Contact at the new scale; photo use | todo | planned |
 | S14.6 | E14  | Mobile density, color depth, motion polish | todo | planned; the four stacked photo plates are most of the mobile length |
+| S14.7 | E14  | Motion-first: hover/focus previews on project cards | done | six `preview.mp4` (23–243 kB; four cut from existing recordings, Electrons and Bits recorded live from the real instruments); plays only on pointer hover or keyboard focus, never on load, never for reduced motion, not on touch; nothing downloads until the first hover (tested by network, since the test Chromium cannot decode H.264 — playback itself not exercised); design-system gains an explicit exception; one delegated listener instead of per-card components after the first cut cost `/projects` Lighthouse points |
+| S14.8 | E14  | Plainer front page: short bio + now line | done | three-sentence bio from facts already on About; dated "now" line restating a next step from the MPPI page, in `src/content/data/now.ts` — **Shao to confirm** |
+| S14.9 | E14  | Notes: index, posts, RSS | done | `/notes`, `/notes/[slug]`, `/feed.xml`, nav link, latest-notes strip; registered through `routes.ts` so sitemap, axe, SEO and Lighthouse cover it; two seed notes restating published SpeechForge and SpeechLens numbers (nothing from private repos); `project:` is checked against real slugs at build |
+| S14.10 | E14 | `/projects` list view and featured filter | done | grid / list toggle and "featured only", all in the URL with clean defaults; list rows keep an h3 and one named link per project |
+| S14.11 | E14 | Case-study reading layout | done | sticky "at a glance" + contents column at `xl` (one DOM instance, repositioned by grid), reading time, heading ids, a test that every contents link lands on a heading; absorbs the at-a-glance part of S14.4 |
+| S14.12 | E14 | PID lab on the home page | done | the existing deterministic `PidLab` under "Tune a control loop"; states that the plant is a generic lag |
 
 Human checkpoints (do not cross without review): after E1 (M1), E3 (M2),
 E6 (M3), E7 (M4), then launch (M5). **E14 tranche 1 (S14.1–S14.3) is on a
@@ -96,6 +102,30 @@ that verdict.**
   S3.1's index should group by it. High-school content TBD.
 
 ## Follow-ups
+
+- **F21 (from S14.7–12, needs Shao):** the Lighthouse performance floor of 90 is
+  inside this machine's single-run noise. The previous commit scored 89 on
+  `/about` three times running. The new build is at or above that base, but
+  `pnpm lighthouse` still fails intermittently (last run: `/projects` 89). The
+  honest fix is to measure the median of three runs (`numberOfRuns: 3` in
+  `lighthouserc.cjs`); that is a change to the gate, so it is Shao's call, as
+  the floor itself was in S11.2.
+
+- **F22 (from S14.8, needs Shao):** confirm or edit the home page "now" line
+  (`src/content/data/now.ts`). It restates a published next step, but it is the
+  one line that goes stale.
+
+- **F23 (from S14.9, needs Shao):** more notes need his say-so on what is
+  publishable. Candidates exist in `nines` (a precise estimator that was
+  wrong, 0% interval coverage) and `basis` (60 pre-registered trials, no
+  winner), but both repos are private and `basis` uses licensed data.
+
+- **F24 (from S14.7, small):** previews do not exist on touch devices by design.
+  If that matters, the case-study page already plays each clip with controls.
+
+- **F25 (from the inspiration pass):** none of the 17 sites was ever read. A real
+  pass is still worth doing once they are reachable; the stories were built from
+  descriptions and recollection.
 
 - **F17 (from S3.14, revisit):** the CUDA MPPI page ships with no GPU result.
   When `scripts/gpu-test.sh` and Table 1 have run on the Jetson, update the

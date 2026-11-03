@@ -65,7 +65,7 @@ first: all six images load).
 | S14.1 | Project covers and image-led cards | built, awaiting review |
 | S14.2 | Home restructure: stronger hero, lead trio, compact list | built, awaiting review |
 | S14.3 | Scale and depth: wider container, hero type token, border contrast | built, awaiting review |
-| S14.4 | Case-study layout: cover at the top, an "at a glance" column, large metrics | planned |
+| S14.4 | Case-study layout: cover at the top, an "at a glance" column, large metrics | merged into S14.11 (at-a-glance column built; the cover at the top is still open) |
 | S14.5 | About, Coursework and Contact at the new scale; photo use | planned |
 | S14.6 | Mobile density, color depth, motion polish | planned |
 
@@ -109,3 +109,37 @@ and dark both pass AA. Reduced-motion is honoured everywhere.
 - **Taste is not testable.** The gates prove it is accessible and fast, not
   that it is better. Whether it is better is Shao's call, which is why this is
   on a branch and not on `main`.
+
+## Tranche 2 — from the inspiration list
+
+Shao supplied seventeen sites as models (Brittany Chiang, Josh Comeau, Rauno
+Freiberg, Lee Robinson, Jon Barron, Andrej Karpathy, Lilian Weng, Chelsea
+Finn, Tony Zhao, Cheng Chi, Lerrel Pinto, Russ Tedrake, Jim Fan, Paul Graham,
+Naval Ravikant, Chris Dixon, Tomasz Tunguz, Packy McCormick).
+
+**Provenance, stated plainly:** none of those sites could be loaded. Every host
+failed from the cloud session (name resolution, and a 403 from the session
+proxy), in this session and again in a fresh one started to retry. This tranche
+is therefore built from Shao's one-line descriptions of each site plus my
+recollection of them, not from a live review. The patterns below are common,
+well-known ones, but any specific claim about what a given site does has not
+been checked. A real pass over the sites remains worthwhile once they are
+reachable.
+
+| ID | Pattern it answers | Built |
+| -- | ------------------ | ----- |
+| S14.7 | Robotics sites lead with video | Muted preview loops on project cards, on pointer hover or keyboard focus only |
+| S14.8 | Karpathy / Barron: a short plain bio first | A three-sentence bio and a dated "now" line on the home page |
+| S14.9 | Weng, Comeau, Lee, the investors: writing is the brand | `/notes`, two seed notes, RSS, nav link, latest-notes strip |
+| S14.10 | Chiang / Barron: a dense archive next to the showcase | Grid / list toggle and a "featured only" filter on `/projects` |
+| S14.11 | Weng, Tedrake: a reading experience for long pieces | Sticky "at a glance" + contents column, reading time |
+| S14.12 | Comeau, Rauno: one thing you can touch | The PID lab on the home page |
+
+**Deliberately not copied:** pure plain text (the visuals are the strongest
+asset), quote-driven pages, newsletter capture, a students/team section, heavy
+illustration.
+
+**Rule change.** The design system said nothing loops and nothing autoplays.
+Previews loop, so the rule now carries one explicit exception: they play only
+while a pointer is over the card or keyboard focus is on it, never on load, never
+for reduced motion, and not at all on touch. See the design-system skill.
