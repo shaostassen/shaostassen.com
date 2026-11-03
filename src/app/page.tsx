@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/layout/Section";
+import { PidLab } from "@/components/demo/PidLab";
 import { Annotation } from "@/components/instrument/Annotation";
 import { WaveDivider } from "@/components/instrument/WaveDivider";
 import { Photo } from "@/components/photo/Photo";
@@ -13,8 +14,9 @@ import { PersonJsonLd } from "@/components/seo/PersonJsonLd";
 import { Dot } from "@/components/ui/Dot";
 import { accentLink, mutedLink } from "@/components/ui/styles";
 import { leadSlugs } from "@/content/data/home";
+import { now } from "@/content/data/now";
 import { profile } from "@/content/data/profile";
-import { allProjects } from "@/lib/content";
+import { allNotes, allProjects } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -22,6 +24,7 @@ export const metadata: Metadata = pageMetadata({ path: "/" });
 
 export default async function Home() {
   const all = await allProjects();
+  const latestNotes = (await allNotes()).slice(0, 3);
   const lead = leadSlugs.map((slug) => {
     const project = all.find((p) => p.slug === slug);
     if (!project) {
@@ -44,12 +47,26 @@ export default async function Home() {
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <PageHeader
-                annotation="shaostassen.com"
                 title="Shao Stassen"
                 size="hero"
                 lede="I work where software meets hardware — control loops on microcontrollers, autonomous robots, and the ML systems that let them see."
               />
-              <p className="animate-fade-up mt-10 font-mono text-base text-muted [animation-delay:160ms]">
+              <p className="animate-fade-up mt-6 max-w-xl leading-relaxed [animation-delay:120ms]">
+                Cornell ECE, Class of 2026. I led the autonomy subteam at
+                Cornell Combat Robotics, researched vision-language and
+                diffusion models for robot learning in the EmPRISE Lab, and now
+                write embedded software for medical devices at
+                Smith&nbsp;&amp;&nbsp;Nephew.
+              </p>
+              <p className="animate-fade-up mt-4 font-mono text-sm text-muted [animation-delay:140ms]">
+                <span className="text-foreground">now</span>
+                <span aria-hidden="true"> → </span>
+                <Link href={now.href} className={accentLink}>
+                  {now.text}
+                </Link>
+                <span className="ml-2 text-xs">updated {now.updated}</span>
+              </p>
+              <p className="animate-fade-up mt-8 font-mono text-base text-muted [animation-delay:160ms]">
                 <a href={profile.github} className={accentLink}>
                   GitHub ↗
                 </a>
@@ -57,6 +74,10 @@ export default async function Home() {
                 <a href={profile.linkedin} className={accentLink}>
                   LinkedIn ↗
                 </a>
+                <Dot />
+                <Link href="/notes" className={mutedLink}>
+                  notes →
+                </Link>
                 <Dot />
                 <Link href="/contact" className={mutedLink}>
                   contact →
@@ -116,6 +137,60 @@ export default async function Home() {
                 ))}
               </div>
             </div>
+          </div>
+        </Container>
+      </Section>
+
+      <Section className="pt-0 sm:pt-0">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div>
+              <Annotation>notes</Annotation>
+              <h2 className="mt-4 font-display text-title">Latest notes</h2>
+            </div>
+            <Link href="/notes" className={cn(accentLink, "font-mono text-sm")}>
+              all notes →
+            </Link>
+          </div>
+          <ol className="mt-6 max-w-3xl divide-y divide-border border-y border-border">
+            {latestNotes.map((n) => (
+              <li key={n.slug}>
+                <Link
+                  href={`/notes/${n.slug}`}
+                  className="group grid gap-x-6 gap-y-1 py-4 transition-colors duration-200 hover:bg-surface sm:grid-cols-[7rem_1fr]"
+                >
+                  <time
+                    dateTime={n.date}
+                    className="font-mono text-xs text-muted sm:pt-1"
+                  >
+                    {n.date}
+                  </time>
+                  <span className="font-display text-subtitle font-semibold group-hover:text-accent">
+                    {n.title}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </Section>
+
+      <Section className="pt-0 sm:pt-0">
+        <Container>
+          <Annotation>try it</Annotation>
+          <h2 className="mt-4 font-display text-title">Tune a control loop</h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            The problem behind the robot work: a step response, an actuator that
+            saturates, and the trade between overshoot and steady-state error.
+            The plant is a generic first-order lag, not the robot&apos;s
+            measured dynamics —{" "}
+            <Link href="/projects/fast-robots" className={accentLink}>
+              the full write-up
+            </Link>{" "}
+            says so too.
+          </p>
+          <div className="mt-6 max-w-3xl">
+            <PidLab />
           </div>
         </Container>
       </Section>
