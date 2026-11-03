@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
+import { ClipPreviews } from "@/components/projects/ClipPreviews";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
@@ -77,6 +78,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <ClipPreviews />
       </body>
     </html>
   );

@@ -92,7 +92,7 @@ export function ProjectCard({ project, variant = "card" }: ProjectCardProps) {
   const inner = (
     <div
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-sm border border-border bg-surface transition-colors duration-200 ease-out",
+        "defer-render flex h-full flex-col overflow-hidden rounded-sm border border-border bg-surface transition-colors duration-200 ease-out",
         href && "group-hover:border-accent",
         feature && "lg:grid lg:grid-cols-5",
       )}

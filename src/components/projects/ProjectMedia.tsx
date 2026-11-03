@@ -1,3 +1,4 @@
+import { ProjectClip } from "@/components/projects/ProjectClip";
 import { cn } from "@/lib/cn";
 import type { Project } from "@/content/schema";
 
@@ -63,6 +64,7 @@ export function ProjectMedia({ project, className }: ProjectMediaProps) {
           )}
         </div>
       )}
+      {project.cover && project.clip && <ProjectClip src={project.clip} />}
     </div>
   );
 }

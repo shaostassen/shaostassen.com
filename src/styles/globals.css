@@ -356,3 +356,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Skip rendering a card until it is near the viewport. Applied to the card
+ * body inside the link, never to the link itself: content-visibility implies
+ * paint containment, which would clip the link's focus outline. `auto` in the
+ * intrinsic size makes the browser remember the real height after first render.
+ */
+.defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 30rem;
+}

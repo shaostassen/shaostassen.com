@@ -47,7 +47,13 @@ const FILES = {
   "super-gold-hunters": {
     from: "projects/super-gold-hunters/screenshot.webp",
   },
-  "fast-robots": { from: "photos/robot-bench-1280.jpg" },
+  // A photograph is the heaviest cover by far; 960 px at q68 is plenty for a
+  // card, and the lead card's slot is under 700 px wide.
+  "fast-robots": {
+    from: "photos/robot-bench-1280.jpg",
+    maxWidth: 960,
+    quality: 68,
+  },
 };
 
 /**
@@ -69,20 +75,26 @@ const SHOTS = {
 async function write(
   slug,
   input,
-  { position = "centre", extract, upscale = 1 } = {},
+  {
+    position = "centre",
+    extract,
+    upscale = 1,
+    maxWidth = W,
+    quality = 76,
+  } = {},
 ) {
   let img = sharp(input);
   if (extract) img = sharp(await img.extract(extract).toBuffer());
   const meta = await img.metadata();
   // Only enlarge when asked: a 640 px source stays 640 px wide, and CSS
   // scales it.
-  const width = Math.min(W, meta.width * upscale);
+  const width = Math.min(maxWidth, meta.width * upscale);
   const height = Math.round((width * 9) / 16);
   const out = path.join(PUBLIC, "projects", slug, "cover.webp");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const buf = await img
     .resize(width, height, { fit: "cover", position })
-    .webp({ quality: 76 })
+    .webp({ quality })
     .toBuffer();
   fs.writeFileSync(out, buf);
   console.log(
