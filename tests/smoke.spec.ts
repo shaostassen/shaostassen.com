@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { caseStudyRoutes } from "../src/lib/routes";
 
 /** Projects marked `caseStudy: false` — listed, but with no write-up. */
 function listingOnly(): { slug: string; title: string }[] {
@@ -181,6 +182,107 @@ test("every project link on the home page and index has an accessible name", asy
   }
 });
 
+test("every contents link on a case study lands on a heading", async ({
+  page,
+}) => {
+  // The contents list is built from the MDX source and the heading ids from
+  // the rendered text; they only agree because both go through one slugify.
+  // This is the check that they still do, on every case study at once.
+  for (const route of caseStudyRoutes()) {
+    await page.goto(route);
+    const hrefs = await page
+      .locator('nav[aria-label="On this page"] a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+    expect(hrefs.length, `contents on ${route}`).toBeGreaterThan(0);
+    for (const href of hrefs) {
+      const id = href.slice(1);
+      await expect(
+        page.locator(`[id="${id}"]`),
+        `${href} on ${route}`,
+      ).toHaveCount(1);
+    }
+  }
+});
+
+test("notes: index lists every note, each opens, and the feed carries them", async ({
+  page,
+}) => {
+  await page.goto("/notes");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Notes");
+  const links = page.locator('ol a[href^="/notes/"]');
+  const count = await links.count();
+  expect(count).toBeGreaterThan(0);
+
+  const first = await links.first().getAttribute("href");
+  await page.goto(first!);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Each note names the project it came from and links to it.
+  await expect(
+    page.getByRole("link", { name: /the full case study/i }),
+  ).toBeVisible();
+
+  const feed = await page.request.get("/feed.xml");
+  expect(feed.status()).toBe(200);
+  expect(feed.headers()["content-type"]).toContain("xml");
+  const xml = await feed.text();
+  expect(xml).toContain("<rss");
+  expect([...xml.matchAll(/<item>/g)].length).toBe(count);
+});
+
+test("home page leads with a short bio, a now line and the latest notes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByText("now", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Latest notes" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Tune a control loop" }),
+  ).toBeVisible();
+});
+
+test("preview clips download only when a card is hovered", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "touch has no hover, so previews are off by design");
+  // Network, not playback: the test browser's Chromium cannot decode H.264,
+  // and what matters is that nothing is fetched until the visitor asks.
+  const fetched: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/preview.mp4")) fetched.push(r.url());
+  });
+
+  await page.goto("/projects");
+  await page.waitForLoadState("networkidle");
+  expect(fetched, "no preview is fetched on load").toHaveLength(0);
+
+  const card = page.getByRole("link", { name: /Blaze and Heat/ });
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect.poll(() => fetched.length).toBeGreaterThan(0);
+});
+
+test.describe("reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("preview clips never load", async ({ page, isMobile }) => {
+    test.skip(isMobile, "touch has no hover, so previews are off by design");
+    const fetched: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/preview.mp4")) fetched.push(r.url());
+    });
+
+    await page.goto("/projects");
+    const card = page.getByRole("link", { name: /Blaze and Heat/ });
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    await page.waitForTimeout(1200);
+    expect(fetched).toHaveLength(0);
+  });
+});
+
 test("landing card links to the case study", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Fast Robots/ }).click();
@@ -229,6 +331,39 @@ test("projects index groups by track and filters by category", async ({
   await expect(
     page.getByText("no projects in this category yet").first(),
   ).toBeVisible();
+});
+
+test("projects list view keeps every project and the featured filter narrows it", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  const titles = page.getByRole("heading", { level: 3 });
+  const total = await titles.count();
+
+  await page.getByRole("button", { name: "List" }).click();
+  await expect(page).toHaveURL(/view=list/);
+  await expect(page.getByRole("button", { name: "List" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // A different layout of the same projects, not a different set.
+  expect(await titles.count()).toBe(total);
+
+  await page.getByRole("button", { name: "Featured only" }).click();
+  await expect(page).toHaveURL(/featured=1/);
+  const featured = await titles.count();
+  expect(featured).toBeGreaterThan(0);
+  expect(featured).toBeLessThan(total);
+
+  // Both survive a reload via the URL.
+  await page.goto("/projects?view=list&featured=1");
+  await expect(page.getByRole("button", { name: "List" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    page.getByRole("button", { name: "Featured only" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("projects filter deep-links via URL", async ({ page }) => {
