@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -47,6 +47,7 @@ export const staticRoutes = [
   "/",
   "/about",
   "/projects",
+  "/notes",
   "/coursework",
   "/contact",
   "/colophon",
@@ -81,7 +82,22 @@ export function caseStudyRoutes(): string[] {
     .map((p) => `/projects/${p.slug}`);
 }
 
+/** Detail routes for notes, from the filenames in `src/content/notes`. */
+export function noteRoutes(): string[] {
+  const dir = path.join(process.cwd(), "src/content/notes");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".mdx"))
+    .sort()
+    .map((f) => `/notes/${f.replace(/\.mdx$/, "")}`);
+}
+
 /** Every route that should be crawlable, audited, and measured. */
 export function siteRoutes(): string[] {
-  return [...staticRoutes, ...caseStudyRoutes(), ...extraRoutes];
+  return [
+    ...staticRoutes,
+    ...caseStudyRoutes(),
+    ...extraRoutes,
+    ...noteRoutes(),
+  ];
 }

@@ -48,7 +48,12 @@ export function pageMetadata({
     // landing page is the site name alone, with no template applied.
     title: title ?? { absolute: SITE_NAME },
     description,
-    alternates: { canonical: path },
+    // The feed is advertised everywhere: a per-page `alternates` replaces the
+    // layout's outright, so it has to be re-stated here like the rest.
+    alternates: {
+      canonical: path,
+      types: { "application/rss+xml": "/feed.xml" },
+    },
     openGraph: {
       type,
       url: path,

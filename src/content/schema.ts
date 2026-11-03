@@ -57,6 +57,15 @@ export const projectSchema = z.object({
     .array(z.object({ label: z.string(), value: z.string() }))
     .optional(),
   /**
+   * A short muted loop that plays over the card's cover while it is hovered or
+   * keyboard-focused (never on load). Cut by scripts/make-previews.mjs from the
+   * project's own recording; absent when there is none.
+   */
+  clip: z
+    .string()
+    .regex(/^\/projects\/[a-z0-9-]+\/preview\.mp4$/)
+    .optional(),
+  /**
    * Photo plates shown under the case study. The slug is validated against
    * the real photo manifest, so a typo fails the build with a message
    * naming the bad slug instead of crashing on an undefined lookup.
@@ -67,6 +76,26 @@ export const projectSchema = z.object({
 });
 
 export type Project = z.infer<typeof projectSchema>;
+
+/**
+ * A note: a short, dated write-up of one thing that surprised me while
+ * building. Notes only restate what a case study or repo already records, so
+ * every number in one is traceable to its project.
+ */
+export const noteSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1),
+  /** Publication date, YYYY-MM-DD. */
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  summary: z.string().min(1),
+  /** Slug of the project it came from; checked against real projects at load. */
+  project: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+});
+
+export type Note = z.infer<typeof noteSchema>;
 
 export const categoryLabels: Record<
   (typeof projectCategories)[number],

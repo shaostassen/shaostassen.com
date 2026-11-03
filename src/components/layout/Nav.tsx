@@ -14,6 +14,7 @@ import { profile } from "@/content/data/profile";
 const links: Array<{ href: string; label: string }> = [
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
+  { href: "/notes", label: "Notes" },
   { href: "/coursework", label: "Coursework" },
   { href: "/contact", label: "Contact" },
 ];
