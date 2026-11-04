@@ -283,6 +283,52 @@ test.describe("reduced motion", () => {
   });
 });
 
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`inverted band on a ${scheme} page`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("draws in the opposite theme to the page", async ({ page }) => {
+      await page.goto("/");
+      const [pageBg, bandBg] = await page.evaluate(() => [
+        getComputedStyle(document.body).backgroundColor,
+        getComputedStyle(document.querySelector(".band")!).backgroundColor,
+      ]);
+      // The tokens are re-pointed at the other half of the palette, so the
+      // band's ground must differ from the page's. A regression that leaves
+      // them resolved at :root would make these equal.
+      expect(bandBg).not.toBe(pageBg);
+    });
+  });
+}
+
+test("a case study opens with its cover unless its body already opens with a video", async ({
+  page,
+}) => {
+  // Electrons has no video: its cover opens the page, with real alt text
+  // (the image stands alone here, unlike on a card).
+  await page.goto("/projects/electrons");
+  const cover = page.locator('figure img[src$="/electrons/cover.webp"]');
+  await expect(cover).toHaveCount(1);
+  await expect(cover).toHaveAttribute("alt", /.{10,}/);
+
+  // Blaze and Heat's body opens with a video whose poster is the same frame,
+  // so the cover is not repeated above it.
+  await page.goto("/projects/blaze-and-heat");
+  await expect(
+    page.locator('img[src$="/blaze-and-heat/cover.webp"]'),
+  ).toHaveCount(0);
+});
+
+test("coursework entries show their project's own media", async ({ page }) => {
+  await page.goto("/coursework");
+  // Fast Robots has a cover; Parallel SpGEMM does not, so it shows its
+  // headline number as a readout tile instead.
+  await expect(page.locator('img[src$="/fast-robots/cover.webp"]')).toHaveCount(
+    1,
+  );
+  await expect(page.getByText("~21× on 32 cores").first()).toBeVisible();
+});
+
 test("landing card links to the case study", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Fast Robots/ }).click();
