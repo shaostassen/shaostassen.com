@@ -23,9 +23,14 @@ export type ProjectCardProps = {
    * side from `lg` up, for the one project a page leads with.
    */
   variant?: "card" | "feature";
+  /** Forwarded to the cover: set on the card most likely to be the LCP. */
+  priority?: boolean;
 };
 
-function CardBody({ project, variant }: Required<ProjectCardProps>) {
+function CardBody({
+  project,
+  variant,
+}: Pick<Required<ProjectCardProps>, "project" | "variant">) {
   const metric = project.metrics?.[0];
   const feature = variant === "feature";
   return (
@@ -85,7 +90,11 @@ function CardBody({ project, variant }: Required<ProjectCardProps>) {
  * computed from its content, and an article inside an <a> is skipped, which
  * leaves the link with no accessible name at all.
  */
-export function ProjectCard({ project, variant = "card" }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  variant = "card",
+  priority = false,
+}: ProjectCardProps) {
   const href = projectHref(project);
   const feature = variant === "feature";
 
@@ -99,6 +108,7 @@ export function ProjectCard({ project, variant = "card" }: ProjectCardProps) {
     >
       <ProjectMedia
         project={project}
+        priority={priority}
         className={cn(
           feature && "lg:col-span-3 lg:h-full lg:border-b-0 lg:border-r",
         )}

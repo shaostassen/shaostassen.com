@@ -5,6 +5,12 @@ import type { Project } from "@/content/schema";
 export type ProjectMediaProps = {
   project: Project;
   className?: string;
+  /**
+   * The image is likely to be the page's largest paint: load it eagerly at
+   * high priority. A lazy LCP image waits for layout before it even starts
+   * fetching, which Lighthouse flags and which cost `/projects` its margin.
+   */
+  priority?: boolean;
 };
 
 /** Whether the card's media already carries the headline metric. */
@@ -24,7 +30,11 @@ export function mediaShowsMetric(project: Project): boolean {
  *
  * Framed with the same corner brackets as the photo plates.
  */
-export function ProjectMedia({ project, className }: ProjectMediaProps) {
+export function ProjectMedia({
+  project,
+  className,
+  priority = false,
+}: ProjectMediaProps) {
   const metric = project.metrics?.[0];
 
   return (
@@ -46,7 +56,8 @@ export function ProjectMedia({ project, className }: ProjectMediaProps) {
           alt=""
           width={1120}
           height={630}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />

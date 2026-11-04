@@ -130,7 +130,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
         </div>
       </div>
 
-      {projectTracks.map((track) => {
+      {projectTracks.map((track, trackIndex) => {
         const group = filtered.filter((p) => p.track === track);
         const trackTotal = projects.filter((p) => p.track === track).length;
         return (
@@ -164,8 +164,12 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
               </div>
             ) : group.length > 0 ? (
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {group.map((p) => (
-                  <ProjectCard key={p.slug} project={p} />
+                {group.map((p, i) => (
+                  <ProjectCard
+                    key={p.slug}
+                    project={p}
+                    priority={trackIndex === 0 && i === 0}
+                  />
                 ))}
               </div>
             ) : (
