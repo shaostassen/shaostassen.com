@@ -85,7 +85,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="animate-fade-up lg:col-span-5 [animation-delay:120ms]">
+            <div className="animate-fade-up max-w-56 lg:col-span-5 lg:max-w-none [animation-delay:120ms]">
               <Plate
                 slug="portrait-crc"
                 fig="00"
@@ -175,7 +175,7 @@ export default async function Home() {
         </Container>
       </Section>
 
-      <Section className="pt-0 sm:pt-0">
+      <Section backdrop className="band">
         <Container>
           <Annotation>try it</Annotation>
           <h2 className="mt-4 font-display text-title">Tune a control loop</h2>
@@ -226,7 +226,7 @@ export default async function Home() {
             Evidence, mostly. Some of it is lab work; some of it is just where I
             happened to be standing.
           </p>
-          <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
             <Plate
               slug="robot-traces"
               fig="01"

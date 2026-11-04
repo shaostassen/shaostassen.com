@@ -78,16 +78,44 @@
  */
 :root {
   color-scheme: light dark;
-  --background: light-dark(#fbfaf7, #07090c);
-  --surface: light-dark(#f2efe8, #0f1318);
-  --border: light-dark(#cfc8b4, #262c35);
-  --foreground: light-dark(#14161a, #e8e9ec);
-  --muted: light-dark(#54585f, #99a0a8);
-  --accent: light-dark(#8a5300, #f5b544);
-  --accent-2: light-dark(#0e6f88, #3ad7ee);
-  --accent-3: light-dark(#9b2c6f, #f070c0);
+
+  /*
+   * Both halves of every token, stated once. `paper` is the light theme,
+   * `scope` the dark. The semantic tokens below pick between them, and an
+   * inverted `.band` picks the opposite half by reference, so a colour is
+   * only ever written down here. (Re-declaring `light-dark()` inside the band
+   * would not work: the build lowers it to per-element toggles, and a token
+   * declared at :root is already resolved before a descendant can flip it.)
+   */
+  --paper-background: #fbfaf7;
+  --scope-background: #07090c;
+  --paper-surface: #efebe2;
+  --scope-surface: #0f1318;
+  --paper-border: #cfc8b4;
+  --scope-border: #262c35;
+  --paper-foreground: #14161a;
+  --scope-foreground: #e8e9ec;
+  --paper-muted: #54585f;
+  --scope-muted: #99a0a8;
+  --paper-accent: #8a5300;
+  --scope-accent: #f5b544;
+  --paper-accent-2: #0e6f88;
+  --scope-accent-2: #3ad7ee;
+  --paper-accent-3: #9b2c6f;
+  --scope-accent-3: #f070c0;
   /* graph-paper rule; decorative only, never carries meaning */
-  --grid: light-dark(rgba(20, 22, 26, 0.055), rgba(232, 233, 236, 0.045));
+  --paper-grid: rgba(20, 22, 26, 0.055);
+  --scope-grid: rgba(232, 233, 236, 0.045);
+
+  --background: light-dark(var(--paper-background), var(--scope-background));
+  --surface: light-dark(var(--paper-surface), var(--scope-surface));
+  --border: light-dark(var(--paper-border), var(--scope-border));
+  --foreground: light-dark(var(--paper-foreground), var(--scope-foreground));
+  --muted: light-dark(var(--paper-muted), var(--scope-muted));
+  --accent: light-dark(var(--paper-accent), var(--scope-accent));
+  --accent-2: light-dark(var(--paper-accent-2), var(--scope-accent-2));
+  --accent-3: light-dark(var(--paper-accent-3), var(--scope-accent-3));
+  --grid: light-dark(var(--paper-grid), var(--scope-grid));
 }
 
 :root[data-theme="light"] {
@@ -366,4 +394,57 @@
 .defer-render {
   content-visibility: auto;
   contain-intrinsic-size: auto 30rem;
+}
+
+/*
+ * An inverted band: a section drawn in the opposite theme to the page, so a
+ * light page gets a scope-black band and a dark page a paper one. It adds
+ * depth and rhythm with no new colour, because it only re-points each token at
+ * the other half already defined in :root (both halves verified AA). Anything
+ * inside uses the ordinary tokens and needs no `dark:` variant.
+ *
+ * Which half is "opposite" depends on the page's theme, which is the system
+ * preference unless `data-theme` overrides it, hence the three rules.
+ */
+.band {
+  color-scheme: dark;
+  --background: var(--scope-background);
+  --surface: var(--scope-surface);
+  --border: var(--scope-border);
+  --foreground: var(--scope-foreground);
+  --muted: var(--scope-muted);
+  --accent: var(--scope-accent);
+  --accent-2: var(--scope-accent-2);
+  --accent-3: var(--scope-accent-3);
+  --grid: var(--scope-grid);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .band {
+    color-scheme: light;
+    --background: var(--paper-background);
+    --surface: var(--paper-surface);
+    --border: var(--paper-border);
+    --foreground: var(--paper-foreground);
+    --muted: var(--paper-muted);
+    --accent: var(--paper-accent);
+    --accent-2: var(--paper-accent-2);
+    --accent-3: var(--paper-accent-3);
+    --grid: var(--paper-grid);
+  }
+}
+
+:root[data-theme="dark"] .band {
+  color-scheme: light;
+  --background: var(--paper-background);
+  --surface: var(--paper-surface);
+  --border: var(--paper-border);
+  --foreground: var(--paper-foreground);
+  --muted: var(--paper-muted);
+  --accent: var(--paper-accent);
+  --accent-2: var(--paper-accent-2);
+  --accent-3: var(--paper-accent-3);
+  --grid: var(--paper-grid);
 }
