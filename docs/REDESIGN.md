@@ -65,9 +65,9 @@ first: all six images load).
 | S14.1 | Project covers and image-led cards | built, awaiting review |
 | S14.2 | Home restructure: stronger hero, lead trio, compact list | built, awaiting review |
 | S14.3 | Scale and depth: wider container, hero type token, border contrast | built, awaiting review |
-| S14.4 | Case-study layout: cover at the top, an "at a glance" column, large metrics | merged into S14.11 (at-a-glance column built; the cover at the top is still open) |
-| S14.5 | About, Coursework and Contact at the new scale; photo use | planned |
-| S14.6 | Mobile density, color depth, motion polish | planned |
+| S14.4 | Case-study layout: cover at the top, an "at a glance" column, large metrics | built (the column in S14.11, the cover on studies with no body video) |
+| S14.5 | About, Coursework and Contact at the new scale; photo use | built (Coursework carries its projects' media; Contact scaled up; About left as it was) |
+| S14.6 | Mobile density, color depth, motion polish | built (see the honest note below) |
 
 ### Acceptance criteria
 
@@ -94,8 +94,10 @@ reading measure stays under about 70 characters.
 **S14.5** About, Coursework and Contact adopt the new scale. Photographs appear
 where they carry information, not only in the footer band.
 
-**S14.6** The mobile home page is under roughly half its current length. Light
-and dark both pass AA. Reduced-motion is honoured everywhere.
+**S14.6** Photo plates two-up on phones. A deeper card surface and one inverted
+band, with no new hue. Light and dark both pass AA. Reduced-motion is honoured
+everywhere. *(Original target, "under roughly half the current length", was
+wrong: see Tranche 3 below.)*
 
 ## Risks
 
@@ -143,3 +145,31 @@ illustration.
 Previews loop, so the rule now carries one explicit exception: they play only
 while a pointer is over the card or keyboard focus is on it, never on load, never
 for reduced motion, and not at all on touch. See the design-system skill.
+
+## Tranche 3 — finishing the redesign and making the gate honest
+
+- **S14.4** Three studies (Bits, Electrons, Fast Robots) open with their cover and
+  its real alt text. The other four covers are the same frame as the video poster
+  further down, so repeating them would be the same picture twice.
+- **S14.5** Coursework is a two-up grid carrying each project's own media (the
+  Fast Robots photo; a readout of the 21× result for SpGEMM). Contact's email is
+  larger. About was already fine at the wider container and was left alone.
+- **S14.6** Plates are two-up on phones. The light card surface moved from
+  `#f2efe8` to `#efebe2` (1.10 → 1.14 against the page; lowest text pair 4.84:1).
+  The home page's "Tune a control loop" section is an inverted band.
+
+**What the mobile numbers actually are.** The home page is 7,309 px at 375 wide,
+against 7,504 originally: 3% shorter, not half. It was 6,403 after tranche 1 and
+grew because tranche 2 added content (a bio, notes, a live demo). The plan's
+"half" target was unrealistic for a page that now has more on it, and reaching it
+would mean deleting content, so it is not met and not claimed. Case studies did
+shrink (Fast Robots 6,682 → 5,971 px) from the two-up plates.
+
+**Performance gate.** Three runs per page, judged on the median (F21, with
+Shao's go-ahead). Separately, a real defect: the first `/projects` card's cover
+was the LCP element *and* lazy-loaded, which Lighthouse flags; it is now eager at
+high priority. A hypothesis that did not survive measurement: that
+`content-visibility` was delaying the LCP image. Tested directly, it helps
+(`/projects` median 95 with it, 92 without), so it stays. A proposed rewrite to
+server-render the cards was not built: the trace showed the problem was the lazy
+LCP image, not hydration.

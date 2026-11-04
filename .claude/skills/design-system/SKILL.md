@@ -23,11 +23,12 @@ site, make it earn its place with craft, not decoration.
   NEVER use `dark:` variants. Utilities: `bg-background`, `bg-surface`,
   `border-border`, `text-foreground`, `text-muted`, `text-accent`.
   Values (light / dark), as of the S11.1 repalette: background
-  `#fbfaf7/#07090c`, surface `#f2efe8/#0f1318`, border `#cfc8b4/#262c35` (light darkened in S14.3 so cards read as objects),
+  `#fbfaf7/#07090c`, surface `#efebe2/#0f1318`, border `#cfc8b4/#262c35` (light darkened in S14.3 so cards read as objects),
   foreground `#14161a/#e8e9ec`, muted `#54585f/#99a0a8`, accent (CH1 amber)
   `#8a5300/#f5b544`, accent-2 (CH2 cyan) `#0e6f88/#3ad7ee`, accent-3 (CH3
   magenta) `#9b2c6f/#f070c0`.
-  All text pairs pass WCAG AA in both themes (muted ≥7:1, accent ≥5.4:1);
+  All text pairs pass WCAG AA in both themes (on the light card surface the lowest
+  pair is accent-2 at 4.84:1, muted 6.0:1, accent 5.3:1);
   `/styleguide` prints the measured ratios. The accent is for links, active
   states, and key numbers — nothing else.
 - **Type:** `font-display` = Space Grotesk (headings), `font-sans` = Inter
@@ -102,6 +103,23 @@ Rules:
   ours to restyle. `rounded-full` is fine for actual circles (the Timeline
   node), which is not a corner radius.
 
+## Tokens are stated as halves, and bands invert (S14.6)
+
+- Every colour is written once, in `:root`, as a `--paper-*` (light) and a
+  `--scope-*` (dark) variable. The semantic tokens (`--background`, `--accent`…)
+  are `light-dark()` over those. Add or change a colour in the halves, nowhere
+  else.
+- **`.band` draws a section in the opposite theme** to the page (a light page
+  gets a scope-black band, a dark page a paper one) by re-pointing each token at
+  the other half. No new colour, and both halves are already verified AA. One
+  band per page is the limit: it is depth, not a pattern. It is on the home
+  page's "Tune a control loop" section.
+- **Do not re-declare `light-dark()` inside a descendant to invert it.** The
+  build lowers `light-dark()` to per-element toggles and a token declared at
+  `:root` is already resolved before a descendant can flip it, so it silently
+  does nothing (found the hard way: the computed `color-scheme` flipped but the
+  colours did not). A test checks the band's ground differs from the page's.
+
 ## Project cards (S14)
 
 The site's work is its visuals, so a project card leads with media.
@@ -136,6 +154,10 @@ The site's work is its visuals, so a project card leads with media.
 
 ## Case studies and notes (S14.9, S14.11)
 
+- **A case study opens with its cover** (`cover.alt` as real alt text, since it
+  stands alone there), _unless_ the body already opens with a video: four covers
+  are the same frame as that video's poster, and the same picture twice is
+  noise.
 - **A case study is a header, then a two-column body at `xl`.** One DOM
   instance: `AtAGlance` (metrics, tags, links, reading time, contents) sits
   between the header and the prose, and the page grid moves that same element
