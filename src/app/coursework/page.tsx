@@ -4,10 +4,12 @@ import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/layout/Section";
 import { Annotation } from "@/components/instrument/Annotation";
-import { Card } from "@/components/ui/Card";
+import { ProjectMedia } from "@/components/projects/ProjectMedia";
 import { Dot } from "@/components/ui/Dot";
 import { Tag } from "@/components/ui/Tag";
 import { accentLink, mutedLink } from "@/components/ui/styles";
+import { allProjects } from "@/lib/content";
+import type { Project } from "@/content/schema";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,7 +22,37 @@ export const metadata: Metadata = pageMetadata({
 const FAST_ROBOTS_REPORTS =
   "https://shaostassen.github.io/ShaoFastRobots/Fast%20Robots%20Stuff/";
 
-export default function CourseworkPage() {
+/**
+ * A course entry: the related project's own media on top (its cover, or a
+ * readout of its headline number), then the course. The media is the same
+ * component the project cards use, so a course and its project always show the
+ * same picture.
+ */
+function CourseCard({
+  project,
+  children,
+}: {
+  project: Project;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-sm border border-border bg-surface">
+      <ProjectMedia project={project} />
+      <div className="flex flex-1 flex-col p-6">{children}</div>
+    </div>
+  );
+}
+
+export default async function CourseworkPage() {
+  const projects = await allProjects();
+  const find = (slug: string) => {
+    const project = projects.find((p) => p.slug === slug);
+    if (!project) throw new Error(`Coursework needs project "${slug}"`);
+    return project;
+  };
+  const fastRobots = find("fast-robots");
+  const spgemm = find("parallel-spgemm");
+
   return (
     <Section backdrop>
       <Container>
@@ -30,8 +62,8 @@ export default function CourseworkPage() {
           lede="The course-based side of the school work — lab reports and project series, with links to the full write-ups."
         />
 
-        <div className="mt-10 space-y-6">
-          <Card framed className="max-w-3xl">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <CourseCard project={fastRobots}>
             <Annotation>Cornell ECE 4160 · Spring 2026</Annotation>
             <h2 className="mt-4 font-display text-title">Fast Robots</h2>
             <p className="mt-3 text-muted">
@@ -47,7 +79,7 @@ export default function CourseworkPage() {
               <Tag>PID / LQR</Tag>
               <Tag>Embedded C++</Tag>
             </div>
-            <p className="mt-5 font-mono text-sm">
+            <p className="mt-auto pt-5 font-mono text-sm">
               <a href={FAST_ROBOTS_REPORTS} className={accentLink}>
                 full lab reports ↗
               </a>
@@ -56,9 +88,9 @@ export default function CourseworkPage() {
                 case study →
               </Link>
             </p>
-          </Card>
+          </CourseCard>
 
-          <Card framed className="max-w-3xl">
+          <CourseCard project={spgemm}>
             <Annotation>Cornell ECE 6750 · Spring 2026</Annotation>
             <h2 className="mt-4 font-display text-title">
               Advanced Computer Architecture
@@ -73,12 +105,12 @@ export default function CourseworkPage() {
               <Tag>Performance engineering</Tag>
               <Tag>C++</Tag>
             </div>
-            <p className="mt-5 font-mono text-sm">
+            <p className="mt-auto pt-5 font-mono text-sm">
               <Link href="/projects/parallel-spgemm" className={accentLink}>
                 SpGEMM case study →
               </Link>
             </p>
-          </Card>
+          </CourseCard>
         </div>
       </Container>
     </Section>

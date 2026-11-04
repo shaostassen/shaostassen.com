@@ -28,7 +28,7 @@ export default function ContactPage() {
           <ContactEmail />
         </div>
 
-        <p className="mt-8 font-mono text-sm">
+        <p className="mt-8 font-mono text-base">
           <a href={profile.github} className={accentLink}>
             GitHub ↗
           </a>

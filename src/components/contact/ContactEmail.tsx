@@ -25,11 +25,15 @@ export function ContactEmail() {
   }, [copied]);
 
   if (!address) {
-    return <p className="font-mono text-sm text-muted">email loading…</p>;
+    return (
+      <p className="font-mono text-base text-muted sm:text-xl">
+        email loading…
+      </p>
+    );
   }
 
   return (
-    <p className="flex flex-wrap items-center gap-4 font-mono text-sm">
+    <p className="flex flex-wrap items-center gap-4 font-mono text-base sm:text-xl">
       <a href={`mailto:${address}`} className={accentLink}>
         {address}
       </a>
