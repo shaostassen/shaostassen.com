@@ -87,6 +87,11 @@ export default async function ProjectPage({
     headings.push({ id: "plates", text: "Plates" });
   }
   const minutes = readingMinutes(source);
+  // The cover opens the page unless the body already opens with a video: four
+  // of the covers are the same frame as that video's poster, and showing both
+  // is the same picture twice.
+  const topCover =
+    project.cover && !/<video\b/.test(source) ? project.cover : undefined;
 
   return (
     <Section backdrop>
@@ -117,7 +122,31 @@ export default async function ProjectPage({
 
           <WaveDivider variant="step" className="xl:col-span-2" />
 
-          <div className="xl:sticky xl:top-24 xl:col-start-2 xl:row-start-3 xl:self-start">
+          {topCover && (
+            <figure className="min-w-0 xl:col-start-1 xl:row-start-3">
+              <div className="brackets relative overflow-hidden rounded-sm border border-border bg-surface">
+                {/* Plain <img>, as on the cards. Here the image stands alone, so
+                    it keeps its real alt text; on a card it is decorative. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={topCover.src}
+                  alt={topCover.alt}
+                  width={1120}
+                  height={630}
+                  loading="eager"
+                  decoding="async"
+                  className="aspect-video w-full object-cover"
+                />
+              </div>
+            </figure>
+          )}
+
+          <div
+            className={cn(
+              "xl:sticky xl:top-24 xl:col-start-2 xl:row-start-3 xl:self-start",
+              topCover && "mt-10 xl:row-span-2 xl:mt-0",
+            )}
+          >
             <AtAGlance
               project={project}
               minutes={minutes}
@@ -125,7 +154,12 @@ export default async function ProjectPage({
             />
           </div>
 
-          <div className="mt-12 min-w-0 xl:col-start-1 xl:row-start-3 xl:mt-0">
+          <div
+            className={cn(
+              "mt-12 min-w-0 xl:col-start-1 xl:mt-0",
+              topCover ? "xl:row-start-4 xl:pt-12" : "xl:row-start-3",
+            )}
+          >
             <Prose>{content}</Prose>
 
             {project.gallery && project.gallery.length > 0 && (
@@ -136,7 +170,7 @@ export default async function ProjectPage({
                 >
                   Plates
                 </h2>
-                <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2">
+                <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8">
                   {project.gallery.map((item, i) => (
                     <Plate
                       key={item.slug}
