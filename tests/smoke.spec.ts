@@ -1191,3 +1191,83 @@ test("each protocol fails in its own characteristic way", async ({ page }) => {
     page.getByText(/Nothing acknowledged the address/),
   ).toBeVisible();
 });
+
+test("nav marks the current section, including nested routes", async ({
+  page,
+}) => {
+  const current = page.locator('nav[aria-label="Site"] a[aria-current="page"]');
+  await page.goto("/notes/one-full-stop-fivefold");
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveText("Notes");
+  await page.goto("/");
+  await expect(current).toHaveCount(0);
+});
+
+test("a case study with a lab links to it", async ({ page }) => {
+  await page.goto("/projects/bits-to-messages");
+  await expect(
+    page
+      .getByRole("complementary", { name: "At a glance" })
+      .getByRole("link", { name: "open Bits → Messages →" }),
+  ).toHaveAttribute("href", "/projects/bits-to-messages/lab");
+});
+
+test("no page carries the graph-paper texture", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".grid-paper")).toHaveCount(0);
+  await page.goto("/projects");
+  await expect(page.locator(".grid-paper")).toHaveCount(0);
+});
+
+test("the cpu-xray case study links to its instrument", async ({ page }) => {
+  await page.goto("/projects/cpu-xray");
+  await expect(
+    page
+      .getByRole("complementary", { name: "At a glance" })
+      .getByRole("link", { name: "open CPU-XRAY →" }),
+  ).toHaveAttribute("href", "/projects/cpu-xray/lab");
+  await page
+    .getByRole("link", { name: /open the instrument/i })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/projects\/cpu-xray\/lab$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "CPU-XRAY" }),
+  ).toBeVisible();
+});
+
+test("the cpu-xray instrument keeps landmarks intact and renders without JS", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto("/projects/cpu-xray/lab");
+  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(
+    page.getByRole("img", { name: "Stall cycle breakdown comparison" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Benchmark Kernels" }),
+  ).toBeVisible();
+  await page.close();
+});
+
+test("the cpu-xray instrument switches kernels and profiles without console errors", async ({
+  page,
+}) => {
+  const consoleErrors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (err) => consoleErrors.push(err.message));
+
+  await page.goto("/projects/cpu-xray/lab");
+  await page.getByRole("button", { name: "false_sharing" }).click();
+  await expect(page.getByText(/False Sharing vs 64B Padding/)).toBeVisible();
+  await expect(page.getByText(/FS=3999/)).toBeVisible();
+  await page.getByRole("button", { name: "x86_server_approx" }).click();
+  await expect(page.getByText(/32K L1d \/ 1024K L2/)).toBeVisible();
+  await page.getByRole("button", { name: "Inspect Sweep Point" }).click();
+  await expect(page.getByText(/STATIC EXPORT/)).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

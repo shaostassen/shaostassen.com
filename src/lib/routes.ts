@@ -60,6 +60,7 @@ export const staticRoutes = [
 export const extraRoutes = [
   "/projects/electrons/lab",
   "/projects/bits-to-messages/lab",
+  "/projects/cpu-xray/lab",
 ] as const;
 
 /**

@@ -14,3 +14,4 @@ CLAUDE.local.md
 # would be undone on the next sync and would read as permanent drift.
 src/components/electrons/
 src/components/bits/
+src/components/cpu-xray/

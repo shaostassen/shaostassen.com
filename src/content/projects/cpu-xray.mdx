@@ -1,0 +1,47 @@
+---
+slug: cpu-xray
+title: "CPU-XRAY"
+oneLiner: "A deterministic CPU cache, coherence, and branch-predictor simulator driven by real clang -O2 traces and calibrated against Apple Silicon M2 with explicit error and variance-refusal gates."
+category: systems-hpc
+track: individual
+tags: [Rust, C11, Microarchitecture, Cache, Branch Prediction, Assembly, React]
+timeframe: "2026"
+role: "Solo"
+featured: false
+status: complete
+metrics:
+  - label: kernels audited
+    value: "5 (clang -O2)"
+  - label: AoS vs SoA error
+    value: "−12.8% vs M2"
+  - label: tests
+    value: "30"
+---
+
+**[Open the instrument →](/projects/cpu-xray/lab)**
+
+## Problem
+
+Textbook mental models of CPU performance treat cache lines, prefetching, and branch prediction as clean averages. On real hardware, compiler vectorization, branch-to-select lowering, store-buffer batching, and hardware stream prefetchers invert naive expectations. I wanted an instrument that runs one deterministic microarchitecture engine over real compiled C traces and states its own prediction error against measured silicon.
+
+## Constraints
+
+The simulation core (`xray-core`) is `#![no_std]` Rust with zero I/O, zero timers, and zero randomness so the CLI and browser views agree cycle for cycle. Hardware profiles (`m2_approx` and `x86_server_approx`) are fixed across all five kernels with no per-benchmark parameter tuning. Apple Silicon gates raw PMU counters behind privileged APIs, so macOS calibration relies on `CLOCK_MONOTONIC_RAW` wall-clock medians (`11` trials per variant, alternating execution order) with a Welch 95% confidence-interval and CV refusal gate, while Linux hosts pair directly with `perf stat`.
+
+## Approach
+
+Five C11 benchmark pairs — `aos_vs_soa`, `matmul_naive_vs_tiled`, `false_sharing`, `branch_threshold`, and `pointer_chase` — compile twice under `clang -O2`: once uninstrumented for assembly auditing and timing, and once with `-DXRAY_TRACE=1` emitting 24-byte binary trace records (`XRAYTR01`). An assembly guard inspects emitted ARM64 and x86-64 instructions to catch dead-code elimination, inner-`if` `csel`/`cmov` collapses, and trace-induced SIMD suppression before any trace runs through the simulator.
+
+## Why it's technically hard
+
+Two confounds surfaced immediately when comparing simulator predictions to M2 measurements. On `branch_threshold`, an earlier helper taking stack pointers emitted a serialized `ldr -> add -> str` store-forwarding chain on the sorted path that masked branch misprediction (`1.10×`, refused by the CI gate). Replacing it with a register barrier surfaced the real `4.08×` gap (`t = 13.88`).
+
+On `matmul_naive_vs_tiled` at `N = 128`, both the simulator (`0.60×`) and M2 silicon (`0.89×`, `t = -24.26`) agreed that `16×16` tiling loses to naive `i-j-k` because `B` streams inside M2's `128 KiB` L1d while short inner loops add control overhead. On `false_sharing`, `pthread` spawn jitter (`~0.94 ms` padded at `73.6%` CV) tripped the variance gate and withheld the comparison rather than publishing a noisy speedup.
+
+## Result
+
+Across 11-trial M2 calibration runs (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−12.8%` (`2.97×` simulated vs. `3.41×` silicon, `t = 116.63`), `pointer_chase` matched within `−18.4%` (`2.95×` vs. `3.62×`, `t = 43.72`), and `30` Rust unit tests pin cache replacement divergence (`Tree-PLRU` vs. `LRU`), MESI byte-mask false-sharing classification, and strict stall-breakdown conservation (`breakdown.total() == total_cycles`).
+
+## What I'd do next
+
+Run `xray calibrate` on the Linux server to collect full `perf stat` hardware counter ground truth (`L1-dcache-load-misses`, `LLC-load-misses`, `branch-misses`) alongside the M2 wall-clock baseline, and compile `xray-core` to `wasm32-unknown-unknown` so arbitrary stride and capacity sweeps run client-side without `xray serve`.

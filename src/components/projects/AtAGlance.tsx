@@ -1,9 +1,14 @@
+import Link from "next/link";
 import { CaseStudyToc } from "@/components/projects/CaseStudyToc";
 import { Dot } from "@/components/ui/Dot";
 import { Tag } from "@/components/ui/Tag";
 import { accentLink } from "@/components/ui/styles";
 import type { Project } from "@/content/schema";
+import { cn } from "@/lib/cn";
 import type { Heading } from "@/lib/headings";
+
+/** Projects with a live instrument at `/projects/<slug>/lab`. */
+const labSlugs = new Set(["bits-to-messages", "electrons", "cpu-xray"]);
 
 export type AtAGlanceProps = {
   project: Project;
@@ -46,6 +51,17 @@ export function AtAGlance({ project, minutes, headings }: AtAGlanceProps) {
           <Tag key={tag}>{tag}</Tag>
         ))}
       </div>
+
+      {labSlugs.has(project.slug) && (
+        <p className="font-mono text-sm">
+          <Link
+            href={`/projects/${project.slug}/lab`}
+            className={cn(accentLink, "inline-flex min-h-11 items-center")}
+          >
+            open {project.title} →
+          </Link>
+        </p>
+      )}
 
       <p className="font-mono text-sm text-muted">
         {repo && (
