@@ -46,17 +46,18 @@ export default function CpuXrayLabPage() {
 
       <div className="instrument-scope border-y border-border">
         <div className="mx-auto max-w-6xl px-4 py-8">
-          <CpuXrayInstrument chrome={false} staticOnly />
+          <CpuXrayInstrument chrome={false} />
         </div>
       </div>
 
       <Container>
         <p className="py-10 font-mono text-sm text-muted">
           The initial calibration bundle, trace frames, and assembly blocks
-          render directly in the static HTML. Arbitrary live stride and policy
-          probes require running <code>xray serve</code> locally against{" "}
-          <code>xray-core</code>, so on this static host the sweep inspector
-          reads pre-computed points rather than firing live API requests.
+          render directly in the static HTML. Clicking{" "}
+          <strong>Run xray-core (WASM)</strong> lazy-loads the{" "}
+          <code>wasm32-unknown-unknown</code> build of <code>xray-core</code> so
+          arbitrary working-set, stride, replacement-policy, prefetcher, and
+          dependency sweeps run client-side with no server.
         </p>
       </Container>
     </>

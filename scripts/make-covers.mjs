@@ -70,6 +70,10 @@ const SHOTS = {
     path: "/projects/bits-to-messages/lab?level=04",
     clip: { x: 80, y: 850, width: 1120, height: 630 },
   },
+  "cpu-xray": {
+    path: "/projects/cpu-xray/lab",
+    clip: { x: 80, y: 620, width: 1120, height: 630 },
+  },
 };
 
 async function write(

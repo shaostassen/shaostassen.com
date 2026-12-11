@@ -1267,7 +1267,7 @@ test("the cpu-xray instrument switches kernels and profiles without console erro
   await expect(page.getByText(/FS=3999/)).toBeVisible();
   await page.getByRole("button", { name: "x86_server_approx" }).click();
   await expect(page.getByText(/32K L1d \/ 1024K L2/)).toBeVisible();
-  await page.getByRole("button", { name: "Inspect Sweep Point" }).click();
-  await expect(page.getByText(/STATIC EXPORT/)).toBeVisible();
+  await page.getByRole("button", { name: "Run xray-core (WASM)" }).click();
+  await expect(page.getByText(/WASM XRAY-CORE/)).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
