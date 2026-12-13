@@ -17,7 +17,9 @@ metrics:
   - label: kernels audited
     value: "5 (clang -O2)"
   - label: AoS vs SoA error
-    value: "−13.1% vs M2"
+    value: "−14.4% vs M2"
+  - label: L1d→DRAM sweep
+    value: "1.9 → 107.3 ns/hop"
   - label: tests
     value: "30"
 ---
@@ -38,13 +40,13 @@ Five C11 benchmark pairs — `aos_vs_soa`, `matmul_naive_vs_tiled`, `false_shari
 
 ## Why it's technically hard
 
-Two confounds surfaced immediately when comparing simulator predictions to M2 measurements. On `branch_threshold`, an earlier helper taking stack pointers emitted a serialized `ldr -> add -> str` store-forwarding chain on the sorted path that masked branch misprediction (`1.10×`, refused by the CI gate). Replacing it with a register barrier surfaced the real `3.42×`–`4.08×` gap (`t = 13.48` in the published bundle).
+Two confounds surfaced immediately when comparing simulator predictions to M2 measurements. On `branch_threshold`, an earlier helper taking stack pointers emitted a serialized `ldr -> add -> str` store-forwarding chain on the sorted path that masked branch misprediction (`1.10×`, refused by the CI gate). Replacing it with a register barrier surfaced the real `4.33×` gap (`t = 12.95` in the published bundle).
 
-On `matmul_naive_vs_tiled` at `N = 128`, the simulator (`0.60×`) predicted `16×16` tiling would lose to naive `i-j-k` because matrix `B` streams inside M2's `128 KiB` L1d while short inner loops add control overhead; in the exported 11-trial M2 run (`0.90×` raw median ratio, `15.0%` naive CV), the 95% CI crossed zero so the gate withheld attribution rather than claiming significance. On `false_sharing`, OS `pthread` spawn overhead and store-buffer batching turned `62.05×` simulated contention into `4.40×` measured (`t = 30.80`).
+On `matmul_naive_vs_tiled` at `N = 128`, the simulator (`0.60×`) predicted `16×16` tiling would lose to naive `i-j-k` because matrix `B` streams inside M2's `128 KiB` L1d while short inner loops add control overhead; M2 silicon confirmed `0.89×` (`t = -10.54`). Sweeping `N = 64 → 1024` resolves the crossover directly: tiling loses through `N = 128` (`0.85×–0.89×`), flips to winning at `N = 256` (`1.68×`, `t = 27.53`), and peaks at `N = 512` (`2.37×`). On `false_sharing`, OS `pthread` spawn overhead and store-buffer batching turned `62.05×` simulated contention into `4.44×` measured (`t = 52.74`).
 
 ## Result
 
-Across the exported 11-trial M2 calibration bundle (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−13.1%` (`2.97×` simulated vs. `3.42×` silicon, `t = 74.43`), `pointer_chase` matched within `−23.3%` (`2.95×` vs. `3.85×`, `t = 35.56`), `xray-core` compiles to a `75 KiB` `wasm32-unknown-unknown` module powering both live synthetic sweeps and uploaded `XRAYTR01` `.bin` traces client-side, and `30` Rust unit tests pin replacement divergence (`Tree-PLRU` vs. `LRU`), MESI false-sharing classification, and strict stall-breakdown conservation.
+Across the exported 11-trial M2 calibration bundle (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−14.4%` (`2.97×` simulated vs. `3.47×` silicon, `t = 42.19`) and `pointer_chase` matched within `−24.1%` at `N = 65536` (`2.95×` vs. `3.89×`, `t = 45.15`). Across the capacity-cliff sweep (`2,097,152` fixed hops/trial), M2 stays flat inside `128 KiB` L1d (`1.91–1.96 ns/hop`, refused at `1.03×`), steps to `6.66 ns/hop` at `256 KiB` (`2.94×`, `sim = 3.18×`), and breaks past `16 MiB` L2 to `107.33 ns/hop` at `64 MiB` (**`37.09×`** vs. `2.89 ns/hop` sequential streaming). `xray-core` compiles to a `75 KiB` `wasm32-unknown-unknown` module powering live synthetic sweeps and client-side `XRAYTR01` `.bin` trace uploads, backed by `30` Rust unit tests.
 
 ## What I'd do next
 
