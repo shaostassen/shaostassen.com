@@ -1269,5 +1269,25 @@ test("the cpu-xray instrument switches kernels and profiles without console erro
   await expect(page.getByText(/32K L1d \/ 1024K L2/)).toBeVisible();
   await page.getByRole("button", { name: "Run xray-core (WASM)" }).click();
   await expect(page.getByText(/WASM XRAY-CORE/)).toBeVisible();
+  // Invalid XRAYTR01 upload is explicitly refused by xray-core WASM decoder.
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "bad.bin",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("NOT_XRAY_TRACE_16B"),
+  });
+  await expect(page.getByText(/Invalid trace file: BadMagic/)).toBeVisible();
+  // Valid 40B XRAYTR01 binary trace (16B header + 24B Load) executes in WASM.
+  const validTrace = Buffer.alloc(40);
+  validTrace.write("XRAYTR01", 0, "ascii");
+  validTrace.writeUInt32LE(1, 8);
+  validTrace[18] = 8; // size = 8
+  validTrace.writeUInt32LE(0x1000, 24); // pc (low 32 bits)
+  validTrace.writeUInt32LE(0x40000, 32); // addr (low 32 bits)
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "sample.bin",
+    mimeType: "application/octet-stream",
+    buffer: validTrace,
+  });
+  await expect(page.getByText(/Uploaded Trace \(sample\.bin\):/)).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

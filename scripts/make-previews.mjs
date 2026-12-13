@@ -114,6 +114,26 @@ const RECORDINGS = {
       }
     },
   },
+  "cpu-xray": {
+    path: "/projects/cpu-xray/lab",
+    crop: "crop=1120:630:80:620",
+    act: async (page) => {
+      for (const id of [
+        "false_sharing",
+        "branch_threshold",
+        "pointer_chase",
+        "matmul_naive_vs_tiled",
+        "aos_vs_soa",
+      ]) {
+        await page.waitForTimeout(1100);
+        await page.getByRole("button", { name: id }).click();
+      }
+      for (let i = 0; i < 6; i++) {
+        await page.getByRole("button", { name: "Next trace event" }).click();
+        await page.waitForTimeout(180);
+      }
+    },
+  },
 };
 
 if (base) {

@@ -12,6 +12,7 @@ status: complete
 cover:
   src: /projects/cpu-xray/cover.webp
   alt: "The CPU-XRAY instrument comparing AoS and SoA simulation results against Apple Silicon M2 measurements, above the stall-cycle waterfall and L1d set/way residency heatmap."
+clip: /projects/cpu-xray/preview.mp4
 metrics:
   - label: kernels audited
     value: "5 (clang -O2)"
@@ -43,8 +44,8 @@ On `matmul_naive_vs_tiled` at `N = 128`, the simulator (`0.60×`) predicted `16�
 
 ## Result
 
-Across the exported 11-trial M2 calibration bundle (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−13.1%` (`2.97×` simulated vs. `3.42×` silicon, `t = 74.43`), `pointer_chase` matched within `−23.3%` (`2.95×` vs. `3.85×`, `t = 35.56`), `xray-core` compiles to a `68 KiB` `wasm32-unknown-unknown` module for live client-side sweeps, and `30` Rust unit tests pin replacement divergence (`Tree-PLRU` vs. `LRU`), MESI false-sharing classification, and strict stall-breakdown conservation.
+Across the exported 11-trial M2 calibration bundle (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−13.1%` (`2.97×` simulated vs. `3.42×` silicon, `t = 74.43`), `pointer_chase` matched within `−23.3%` (`2.95×` vs. `3.85×`, `t = 35.56`), `xray-core` compiles to a `75 KiB` `wasm32-unknown-unknown` module powering both live synthetic sweeps and uploaded `XRAYTR01` `.bin` traces client-side, and `30` Rust unit tests pin replacement divergence (`Tree-PLRU` vs. `LRU`), MESI false-sharing classification, and strict stall-breakdown conservation.
 
 ## What I'd do next
 
-Run `xray calibrate` on the Linux server to collect full `perf stat` hardware counter ground truth (`L1-dcache-load-misses`, `LLC-load-misses`, `branch-misses`) alongside the M2 wall-clock baseline, and extend the `wasm32-unknown-unknown` build (which now powers live parameter sweeps in the instrument) to accept user-uploaded `XRAYTR01` trace files.
+Run `xray calibrate` on the Linux server to collect full `perf stat` hardware counter ground truth (`L1-dcache-load-misses`, `LLC-load-misses`, `branch-misses`) alongside the M2 wall-clock baseline, and calibrate an x86-64 Zen profile against those real PMU counters.

@@ -54,10 +54,11 @@ export default function CpuXrayLabPage() {
         <p className="py-10 font-mono text-sm text-muted">
           The initial calibration bundle, trace frames, and assembly blocks
           render directly in the static HTML. Clicking{" "}
-          <strong>Run xray-core (WASM)</strong> lazy-loads the{" "}
+          <strong>Run xray-core (WASM)</strong> or loading an{" "}
+          <code>XRAYTR01</code> <code>.bin</code> trace lazy-loads the{" "}
           <code>wasm32-unknown-unknown</code> build of <code>xray-core</code> so
           arbitrary working-set, stride, replacement-policy, prefetcher, and
-          dependency sweeps run client-side with no server.
+          trace simulations run client-side with no server.
         </p>
       </Container>
     </>
