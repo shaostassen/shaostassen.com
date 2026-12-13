@@ -73,6 +73,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <div aria-hidden="true" className="scroll-progress" />
         <Nav />
         <main id="content" className="flex flex-1 flex-col">
           {children}

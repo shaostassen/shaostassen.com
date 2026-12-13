@@ -458,6 +458,42 @@ Acceptance: apex + `www` configured in Route 53 per §14; SSL provisioned; apex�
 Goal: make the repo and the site itself a work sample.
 Acceptance: strong README (overview, stack, architecture decisions, run instructions, Lighthouse score/badge); `/colophon` page documenting stack + decisions + "what I'd do next"; commit history clean; repo topics/description set.
 
+### Epic 15 — Plain field and wayfinding (2026-12-09)
+
+Built on top of the E14 redesign. Uses only facts and routes already published. No new biography.
+
+**S15.1 — Plain background**
+Goal: the page field is flat, not graph paper (Shao's request).
+Acceptance: `GridBackdrop`, `Section`'s `backdrop` prop, `.grid-paper`, `.grid-fade` and every `--grid` token are gone, including inside `.band`; readout tiles sit on `bg-surface`; the design-system and component-conventions skills no longer describe the grid; no route renders a texture behind type.
+
+**S15.2 — Scroll-linked motion**
+Goal: the page responds to scrolling without JavaScript.
+Acceptance: a 2px accent progress bar, `.reveal` on below-the-fold home blocks, and a drawn `WaveDivider` trace, all CSS `animation-timeline` inside `@supports` and `prefers-reduced-motion: no-preference`; the `h1` is never a `.reveal` target; content is fully visible without support.
+
+**S15.3 — About page leads with three proofs**
+Goal: a reader can see the three claims in the first bio paragraph without reading the paragraph.
+Acceptance: only `src/app/about/page.tsx` changes; three links, each to an existing case study, using only claims already in that bio (~21× on 32 cores, the Kalman filter past sensor latency, autonomy subteam on the 3 lb robot); no new dates, employers, or metrics; the existing bio paragraphs stay.
+
+**S15.4 — Nav marks the current page**
+Goal: the nav tells you where you are.
+Acceptance: only `src/components/layout/Nav.tsx` changes; the matching item gets `aria-current="page"` in both the desktop row and the mobile menu; nested routes (`/projects/...`, `/notes/...`) count as their section; accessible names unchanged.
+
+**S15.5 — Case study opens the instrument**
+Goal: a case study that has a lab offers it in the at-a-glance column, not only in the body.
+Acceptance: Bits → Messages and Electrons → Instructions gain an `open {title} →` link to their `/lab` route in `AtAGlance`, at least 44px tall; other projects unchanged; repo and reports links stay.
+
+**S15.6 — Text links use the site focus ring**
+Goal: inline links get the same accent focus ring as nav links and buttons (follow-up F10).
+Acceptance: only `src/components/ui/styles.ts` changes; `accentLink` and `mutedLink` include the 2px accent focus outline; no call site needs an edit.
+
+**S15.7 — Contact and 404 point onward**
+Goal: the two short pages offer a next step.
+Acceptance: `src/app/contact/page.tsx` and `src/app/not-found.tsx` only; contact links to `/projects` and `/about` without putting the email address or `mailto:` in the server HTML; 404 keeps a link named `projects →` and adds coursework; no new facts.
+
+**S15.8 — Colophon next-list matches what shipped**
+Goal: "What I would do next" no longer implies the PID lab is the only interactive piece.
+Acceptance: only `src/app/colophon/page.tsx` changes; Bits → Messages and Electrons → Instructions are named as already shipped; the Kalman visualizer, the Fast Robots report migration, and the font subset stay as future work; no new metrics.
+
 ---
 
 ## 12. Milestones / sequencing

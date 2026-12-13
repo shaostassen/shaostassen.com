@@ -16,12 +16,12 @@ export const metadata: Metadata = pageMetadata({
 export default async function ProjectsPage() {
   const projects = await allProjects();
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <PageHeader
           annotation="projects"
           title="Projects"
-          lede="School work and individual work, filterable by area. Case studies land here as they are written."
+          lede="School work and individual work, filterable by area. The front page keeps a short list; this is the full set."
         />
         <div className="mt-10">
           <ProjectsExplorer projects={projects} />

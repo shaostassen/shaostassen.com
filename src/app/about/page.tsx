@@ -8,13 +8,22 @@ import { WaveDivider } from "@/components/instrument/WaveDivider";
 import { PersonJsonLd } from "@/components/seo/PersonJsonLd";
 import { Card } from "@/components/ui/Card";
 import { Prose } from "@/components/ui/Prose";
-import { accentLink } from "@/components/ui/styles";
+import { accentLink, focusRing } from "@/components/ui/styles";
 import { Timeline } from "@/components/ui/Timeline";
 import { Plate } from "@/components/photo/Plate";
 import { education } from "@/content/data/education";
 import { experience } from "@/content/data/experience";
 import { skillGroups } from "@/content/data/skills";
+import { cn } from "@/lib/cn";
 import { pageMetadata } from "@/lib/metadata";
+
+const proofLink = cn(
+  "flex h-full min-h-11 w-full flex-col items-start justify-center gap-2 rounded-sm font-mono text-sm",
+  focusRing,
+);
+
+/** Same underline as `accentLink`; foreground so accent stays on the number. */
+const claimLink = cn(accentLink, "w-fit text-foreground");
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
@@ -25,7 +34,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function AboutPage() {
   return (
-    <Section backdrop>
+    <Section>
       <PersonJsonLd />
       <Container>
         <PageHeader
@@ -33,6 +42,30 @@ export default function AboutPage() {
           title="About"
           lede="The short version, then the evidence — what I work in, where I have worked, and what I studied."
         />
+
+        <ul className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-3">
+          <li className="min-w-0">
+            <Link href="/projects/parallel-spgemm" className={proofLink}>
+              <span className="text-muted">speedup</span>
+              <span className={cn(accentLink, "w-fit")}>~21× on 32 cores</span>
+            </Link>
+          </li>
+          <li className="min-w-0">
+            <Link href="/projects/fast-robots" className={proofLink}>
+              <span className="text-muted">Fast Robots</span>
+              <span className={claimLink}>past sensor latency</span>
+            </Link>
+          </li>
+          <li className="min-w-0">
+            <Link
+              href="/projects/huey-autonomous-combat-robot"
+              className={proofLink}
+            >
+              <span className="text-muted">3&nbsp;lb combat robot</span>
+              <span className={claimLink}>led the autonomy subteam</span>
+            </Link>
+          </li>
+        </ul>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4 lg:order-2">

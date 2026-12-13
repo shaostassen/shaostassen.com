@@ -94,7 +94,7 @@ export default async function ProjectPage({
     project.cover && !/<video\b/.test(source) ? project.cover : undefined;
 
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <p className="mb-8 font-mono text-sm">
           <Link href="/" className={mutedLink}>

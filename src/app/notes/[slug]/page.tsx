@@ -55,7 +55,7 @@ export default async function NotePage({
   const minutes = readingMinutes(noteSource(slug));
 
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <p className="mb-8 font-mono text-sm">
           <Link href="/notes" className={mutedLink}>

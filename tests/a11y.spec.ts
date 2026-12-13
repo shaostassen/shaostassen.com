@@ -16,10 +16,20 @@ for (const theme of themes) {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(path);
       // let entrance animations settle — axe measures blended mid-fade
-      // colors otherwise
-      await page.evaluate(() =>
-        Promise.all(document.getAnimations().map((a) => a.finished)),
-      );
+      // colors otherwise. Scroll-driven ones only finish when the reader
+      // scrolls to their end, so drop them: a reader meets each one at its
+      // end state, fully opaque, and that is what gets audited.
+      await page.evaluate(() => {
+        const animations = document.getAnimations();
+        for (const a of animations) {
+          if (!(a.timeline instanceof DocumentTimeline)) a.cancel();
+        }
+        return Promise.all(
+          animations
+            .filter((a) => a.timeline instanceof DocumentTimeline)
+            .map((a) => a.finished),
+        );
+      });
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();

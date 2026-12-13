@@ -54,7 +54,7 @@ export default async function CourseworkPage() {
   const spgemm = find("parallel-spgemm");
 
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <PageHeader
           annotation="coursework"

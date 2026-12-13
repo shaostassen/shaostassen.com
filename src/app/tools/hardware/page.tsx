@@ -17,7 +17,7 @@ export default function HardwarePage() {
   const payload = hardwarePayload();
 
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <PageHeader
           meta="personal · unlisted"

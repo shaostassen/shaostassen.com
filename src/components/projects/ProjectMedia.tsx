@@ -24,7 +24,7 @@ export function mediaShowsMetric(project: Project): boolean {
  *
  * The tile is the honest fallback. A project with no good visual (a
  * benchmark, a fault campaign, a remote machine) gets its real headline number
- * set large on graph paper, the way an instrument would show it — rather than
+ * set large on a plain panel, the way an instrument would show it — rather than
  * a stock illustration or a blank box. It is content, not texture, so it is
  * not aria-hidden.
  *
@@ -62,7 +62,7 @@ export function ProjectMedia({
           className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
       ) : (
-        <div className="grid-paper relative flex h-full w-full flex-col justify-end gap-2 p-6">
+        <div className="relative flex h-full w-full flex-col justify-end gap-2 bg-surface p-6">
           {metric && (
             <>
               <p className="font-mono text-xs uppercase tracking-wider text-muted">

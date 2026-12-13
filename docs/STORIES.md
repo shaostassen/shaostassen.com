@@ -54,6 +54,14 @@ here. Per-story working logs live in `log/`.
 | S14.11 | E14 | Case-study reading layout | done | sticky "at a glance" + contents column at `xl` (one DOM instance, repositioned by grid), reading time, heading ids, a test that every contents link lands on a heading; absorbs the at-a-glance part of S14.4 |
 | S14.12 | E14 | PID lab on the home page | done | the existing deterministic `PidLab` under "Tune a control loop"; states that the plant is a generic lag |
 | S14.13 | E14 | Performance gate: honest measurement and a real LCP fix | done | `/projects`' first cover was the LCP element and lazy-loaded (Lighthouse flagged it): now eager, high priority; `content-visibility` tested as a suspect and shown to help, so kept; gate is median of three runs; see `docs/log/S14.4-6.md` |
+| S15.1 | E15 | Plain background | doing | |
+| S15.2 | E15 | Scroll-linked motion | doing | |
+| S15.3 | E15 | About page leads with three proofs | doing | |
+| S15.4 | E15 | Nav marks the current page | doing | |
+| S15.5 | E15 | Case study opens the instrument | doing | |
+| S15.6 | E15 | Text links use the site focus ring | doing | |
+| S15.7 | E15 | Contact and 404 point onward | doing | |
+| S15.8 | E15 | Colophon next-list matches what shipped | doing | |
 
 Human checkpoints (do not cross without review): after E1 (M1), E3 (M2),
 E6 (M3), E7 (M4), then launch (M5). **E14 tranche 1 (S14.1–S14.3) is on a
@@ -61,6 +69,13 @@ branch, not `main`, pending Shao's review of the redesign; S14.4–S14.6 wait on
 that verdict.**
 
 ## Plan amendments
+
+- **2026-12-09 (Shao): Epic 15 — plain field and wayfinding.** Work from a
+  local session built on a pre-E14 checkout was reconciled onto `main` at his
+  direction: the E14 redesign is the base; the grid removal he asked for,
+  scroll-linked motion, and the wayfinding fixes were reapplied on top; that
+  session's alternate home page, card lab links and coursework list were
+  dropped because E14 already covers them.
 
 - **2026-08-02 (Shao): the RTX 5090 does not exist — factual correction
   across the site.** Confirmed by Shao when the SpeechLens case study
@@ -221,13 +236,8 @@ that verdict.**
   instruments share it, because they carry the identical six meanings and the
   class was always named for its first tenant rather than for its job.
 
-- **F10 (from S7.3, small):** inline accent links — the hero's GitHub/LinkedIn
-  row, contact, coursework, colophon, and the new 404 — fall back to the
-  browser's default 1px focus ring, while nav links and buttons use the
-  site's `focus-visible:outline-2 outline-accent`. Visible either way (axe
-  passes), and consistent across those pages today, so S7.3 matched the
-  existing pattern rather than making the 404 the odd one out. Worth
-  unifying in one pass rather than page by page.
+- ~~F10~~ **resolved** (2026-12-09, S15.6): `accentLink` and `mutedLink`
+  carry the site focus ring, so inline links match nav links and buttons.
 
 - **F1 (after S5.1, low priority):** migrate the Fast Robots lab reports into
   native MDX under `/coursework/fast-robots/*`, retiring the old GitHub Pages

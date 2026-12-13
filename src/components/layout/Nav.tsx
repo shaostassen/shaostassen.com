@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Container } from "@/components/layout/Container";
@@ -20,9 +21,44 @@ const links: Array<{ href: string; label: string }> = [
 ];
 
 const linkClasses = cn(
-  "rounded-sm px-3 py-2 text-sm text-muted transition-colors hover:text-foreground",
+  "rounded-sm px-3 py-2 text-sm transition-colors",
   focusRing,
 );
+
+/** Exact match, plus anything nested under a section (a case study, a note). */
+function isCurrentPage(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavLink({
+  href,
+  label,
+  pathname,
+  onClick,
+  className,
+}: {
+  href: string;
+  label: string;
+  pathname: string;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const current = isCurrentPage(pathname, href);
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      onClick={onClick}
+      className={cn(
+        linkClasses,
+        current ? "text-foreground" : "text-muted hover:text-foreground",
+        className,
+      )}
+    >
+      {label}
+    </Link>
+  );
+}
 
 function GitHubLink({ className }: { className?: string }) {
   return (
@@ -50,6 +86,7 @@ function GitHubLink({ className }: { className?: string }) {
  * disclosure menu so nothing overflows a 375px viewport.
  */
 export function Nav() {
+  const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastY = useRef(0);
@@ -103,9 +140,7 @@ export function Nav() {
         <nav aria-label="Site" className="flex items-center gap-1">
           <div className="hidden items-center gap-1 sm:flex">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className={linkClasses}>
-                {l.label}
-              </Link>
+              <NavLink key={l.href} {...l} pathname={pathname} />
             ))}
             <GitHubLink />
           </div>
@@ -143,19 +178,21 @@ export function Nav() {
         <div id="mobile-menu" className="border-t border-border sm:hidden">
           <Container className="flex flex-col gap-1 py-3">
             {links.map((l) => (
-              <Link
+              <NavLink
                 key={l.href}
-                href={l.href}
+                {...l}
+                pathname={pathname}
                 onClick={() => setMenuOpen(false)}
-                className={cn(linkClasses, "py-3")}
-              >
-                {l.label}
-              </Link>
+                className="py-3"
+              />
             ))}
             <a
               href={profile.github}
               onClick={() => setMenuOpen(false)}
-              className={cn(linkClasses, "py-3")}
+              className={cn(
+                linkClasses,
+                "py-3 text-muted hover:text-foreground",
+              )}
             >
               GitHub ↗
             </a>

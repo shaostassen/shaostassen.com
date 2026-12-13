@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function NotesPage() {
   const notes = await allNotes();
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <PageHeader
           annotation="notes"

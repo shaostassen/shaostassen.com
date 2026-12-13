@@ -12,7 +12,7 @@ description: File structure, naming, Tailwind usage, and the accessibility check
 - `src/components/ui/` — Card, Tag, Prose, Timeline, Dot, and `styles.ts`
 - `src/components/projects/` — ProjectCard, ProjectMedia, ProjectRow,
   ProjectsExplorer
-- `src/components/instrument/` — Annotation, GridBackdrop, WaveDivider
+- `src/components/instrument/` — Annotation, WaveDivider
 - One component per file, PascalCase filename matching the export
   (`Card.tsx` exports `Card`). Props type exported alongside
   (`export type CardProps`).
@@ -30,8 +30,6 @@ hand-written in five to eight places and drifted.
 - **`<PageHeader>`** — the top of every route: eyebrow, `h1`, lede. Pass
   `annotation` (tick-rule label) _or_ `meta` (plain mono line, used by case
   studies); `children` goes below the lede. Never hand-roll an `h1` + lede.
-- **`<Section backdrop>`** — the graph-paper texture plus the stacking
-  context it needs. Both, or neither.
 - **`<WaveDivider>`** — owns its own `my-16`. Only pass a `my-*` override
   when a section genuinely needs different breathing room.
 - **`<Dot />`** — the `·` between inline links.

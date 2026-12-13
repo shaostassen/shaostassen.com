@@ -29,7 +29,7 @@ const scores = [
 
 export default function ColophonPage() {
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <PageHeader
           annotation="colophon"
@@ -140,10 +140,12 @@ export default function ColophonPage() {
               lives under one domain and one design system.
             </li>
             <li>
-              Extend the interactive work past the PID lab on the{" "}
-              <Link href="/projects/fast-robots">Fast Robots case study</Link> —
-              a Kalman visualizer is the obvious next one, though it needs
-              noise, which is harder to keep deterministic.
+              <Link href="/projects/bits-to-messages">Bits → Messages</Link> and{" "}
+              <Link href="/projects/electrons">Electrons → Instructions</Link>{" "}
+              already ship as instruments, and the PID lab on the{" "}
+              <Link href="/projects/fast-robots">Fast Robots case study</Link>{" "}
+              exists. I would build a Kalman visualizer next — it needs noise,
+              which is harder to keep deterministic.
             </li>
             <li>
               Push the remaining case studies past the write-up stage, and win

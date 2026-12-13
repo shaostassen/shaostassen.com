@@ -68,6 +68,10 @@ site, make it earn its place with craft, not decoration.
   the still cover). `preload="none"`, so nothing downloads until the first
   hover. One delegated listener (`ClipPreviews`, mounted in the root layout)
   drives all of them; do not add a hydrated component per card.
+- Scroll-linked motion (`.reveal`, `.scroll-progress`, the divider `.trace`)
+  is CSS `animation-timeline` only. It does not run without that support,
+  and it does not run under `prefers-reduced-motion`. Never put `.reveal`
+  on the page `h1`.
 - Every animation is gated by `prefers-reduced-motion: reduce` — reduced
   users get instant, opacity-only or no transitions. No exceptions.
 
@@ -83,9 +87,10 @@ primitive's job — extend the primitive instead. See the
 ## Art direction (S11.1) — instrument / lab
 
 The site reads as a measuring instrument, not decoration. Motifs live in
-`src/components/instrument/`: `GridBackdrop` (graph paper), `WaveDivider`
-(signal traces), `Annotation` (measurement callouts), plus the `.brackets`
-utility for scope-style corner framing (`<Card framed>`).
+`src/components/instrument/`: `WaveDivider` (signal traces), `Annotation`
+(measurement callouts), plus the `.brackets` utility for scope-style corner
+framing (`<Card framed>`). The page field is the flat background token —
+no graph paper, no texture behind the type.
 
 Rules:
 
@@ -95,7 +100,6 @@ Rules:
 - **Accents are oscilloscope channels:** `accent` amber (CH1, primary),
   `accent-2` cyan (CH2), `accent-3` magenta (CH3, rare). Do not introduce
   a fourth.
-- **Grid stays under 6% opacity** and fades out; content always dominates.
 - Corners are `rounded-sm` (0.25rem) — drafted, not soft. One tier, and it
   holds inside `.prose` too (code, pre, img, video). `rounded-md` appears
   nowhere; the only `rounded-lg` left is inside the vendored
@@ -130,7 +134,7 @@ The site's work is its visuals, so a project card leads with media.
   are regenerable). Frontmatter `cover` is `{ src, alt }`, so alt cannot be
   forgotten.
 - **No honest visual → readout tile.** The project's real headline metric, set
-  large in amber on graph paper (`ProjectMedia`). Content, not texture, so it
+  large in amber on a plain surface panel (`ProjectMedia`). Content, not texture, so it
   is not `aria-hidden`.
 - **The metric appears once per card.** On a readout tile it is the media; with
   a cover it sits in the body. Never both.

@@ -5,7 +5,6 @@ import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/layout/Section";
 import { Annotation } from "@/components/instrument/Annotation";
-import { GridBackdrop } from "@/components/instrument/GridBackdrop";
 import { WaveDivider } from "@/components/instrument/WaveDivider";
 import { Card } from "@/components/ui/Card";
 import { Dot } from "@/components/ui/Dot";
@@ -80,7 +79,7 @@ export default function Styleguide() {
 
   return (
     <div>
-      <Section backdrop>
+      <Section>
         <Container>
           <PageHeader
             annotation="dev-only · not built in production"
@@ -260,6 +259,13 @@ export default function Styleguide() {
               <dt className="text-muted">duration-300</dt>
               <dd>the nav hide-on-scroll transform — the slowest thing here</dd>
             </div>
+            <div className="flex flex-wrap gap-x-4">
+              <dt className="text-muted">scroll-driven</dt>
+              <dd>
+                the top trace, <code>.reveal</code>, and divider draw — tied to
+                scroll position, absent when motion is reduced
+              </dd>
+            </div>
           </dl>
           <div className="mt-6">
             <Card className="animate-fade-up" framed>
@@ -279,13 +285,11 @@ export default function Styleguide() {
           <p className="mt-2 text-sm text-muted">
             All decorative: aria-hidden, never the sole carrier of meaning.
           </p>
-          <div className="relative isolate mt-6 overflow-hidden rounded-sm border border-border p-6">
-            <GridBackdrop />
+          <div className="mt-6 rounded-sm border border-border bg-background p-6">
             <Annotation>annotation label</Annotation>
             <p className="mt-4 text-sm text-muted">
-              Graph paper backdrop behind this block, annotation above. On a
-              page, both arrive together via{" "}
-              <code className="font-mono">&lt;Section backdrop&gt;</code>.
+              The page background is the flat background token. Annotations and
+              dividers sit on it; they are not a texture behind the type.
             </p>
           </div>
           <div className="mt-6 space-y-2">

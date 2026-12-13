@@ -51,11 +51,12 @@ export function WaveDivider({ variant = "step", className }: WaveDividerProps) {
         />
         <path
           d={PATHS[variant]}
+          pathLength={1}
           stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-accent"
+          className="trace text-accent"
           opacity="0.75"
         />
       </svg>

@@ -42,7 +42,7 @@ export default async function Home() {
     <div>
       <PersonJsonLd />
 
-      <Section backdrop className="overflow-hidden">
+      <Section className="overflow-hidden">
         <Container>
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -129,7 +129,7 @@ export default async function Home() {
               ))}
             </div>
 
-            <div className="mt-16">
+            <div className="reveal mt-16">
               <Annotation>more work</Annotation>
               <div className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((p) => (
@@ -152,7 +152,7 @@ export default async function Home() {
               all notes →
             </Link>
           </div>
-          <ol className="mt-6 max-w-3xl divide-y divide-border border-y border-border">
+          <ol className="reveal mt-6 max-w-3xl divide-y divide-border border-y border-border">
             {latestNotes.map((n) => (
               <li key={n.slug}>
                 <Link
@@ -175,7 +175,7 @@ export default async function Home() {
         </Container>
       </Section>
 
-      <Section backdrop className="band">
+      <Section className="band">
         <Container>
           <Annotation>try it</Annotation>
           <h2 className="mt-4 font-display text-title">Tune a control loop</h2>
@@ -189,7 +189,7 @@ export default async function Home() {
             </Link>{" "}
             says so too.
           </p>
-          <div className="mt-6 max-w-3xl">
+          <div className="reveal mt-6 max-w-3xl">
             <PidLab />
           </div>
         </Container>
@@ -220,13 +220,13 @@ export default async function Home() {
         </div>
       </section>
 
-      <Section backdrop className="pt-8">
+      <Section className="pt-8">
         <Container>
           <p className="max-w-2xl text-muted">
             Evidence, mostly. Some of it is lab work; some of it is just where I
             happened to be standing.
           </p>
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
+          <div className="reveal mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
             <Plate
               slug="robot-traces"
               fig="01"

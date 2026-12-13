@@ -15,7 +15,6 @@
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-accent-3: var(--accent-3);
-  --color-grid: var(--grid);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display:
@@ -63,6 +62,21 @@
   }
 }
 
+@keyframes scroll-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes trace-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /*
  * Themes. The system preference decides by default; the S1.1 toggle sets
  * data-theme on <html> to override. Every fg/bg pair below passes WCAG AA
@@ -103,9 +117,6 @@
   --scope-accent-2: #3ad7ee;
   --paper-accent-3: #9b2c6f;
   --scope-accent-3: #f070c0;
-  /* graph-paper rule; decorative only, never carries meaning */
-  --paper-grid: rgba(20, 22, 26, 0.055);
-  --scope-grid: rgba(232, 233, 236, 0.045);
 
   --background: light-dark(var(--paper-background), var(--scope-background));
   --surface: light-dark(var(--paper-surface), var(--scope-surface));
@@ -115,7 +126,6 @@
   --accent: light-dark(var(--paper-accent), var(--scope-accent));
   --accent-2: light-dark(var(--paper-accent-2), var(--scope-accent-2));
   --accent-3: light-dark(var(--paper-accent-3), var(--scope-accent-3));
-  --grid: light-dark(var(--paper-grid), var(--scope-grid));
 }
 
 :root[data-theme="light"] {
@@ -254,24 +264,49 @@
  * isn't also in the text.
  */
 
-/* Graph paper. 8pt minor rule, 5x major rule — engineering pad, not a
-   spreadsheet. Fades out toward the bottom so content stays dominant. */
-.grid-paper {
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size:
-    8px 8px,
-    8px 8px,
-    40px 40px,
-    40px 40px;
-  background-position: -1px -1px;
+/*
+ * Scroll-linked motion. Content stays put unless the browser can drive an
+ * animation from the scroll position, and only when the reader has not asked
+ * for less motion. The heading is never one of these — it is the LCP element.
+ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  height: 2px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--accent);
+  pointer-events: none;
 }
 
-.grid-fade {
-  mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      animation: scroll-grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+
+    .trace {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: trace-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 40%;
+    }
+  }
 }
 
 /* Corner brackets — a scope screen's framing marks. */
@@ -416,7 +451,6 @@
   --accent: var(--scope-accent);
   --accent-2: var(--scope-accent-2);
   --accent-3: var(--scope-accent-3);
-  --grid: var(--scope-grid);
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -432,7 +466,6 @@
     --accent: var(--paper-accent);
     --accent-2: var(--paper-accent-2);
     --accent-3: var(--paper-accent-3);
-    --grid: var(--paper-grid);
   }
 }
 
@@ -446,5 +479,4 @@
   --accent: var(--paper-accent);
   --accent-2: var(--paper-accent-2);
   --accent-3: var(--paper-accent-3);
-  --grid: var(--paper-grid);
 }

@@ -4,16 +4,20 @@ import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/layout/Section";
 import { accentLink } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
   title: "Not found",
   robots: { index: false },
 };
 
+const routeLink = cn(accentLink, "inline-flex min-h-11 items-center");
+
 const routes = [
   { href: "/", label: "home" },
   { href: "/projects", label: "projects" },
   { href: "/about", label: "about" },
+  { href: "/coursework", label: "coursework" },
   { href: "/contact", label: "contact" },
 ];
 
@@ -24,7 +28,7 @@ const routes = [
  */
 export default function NotFound() {
   return (
-    <Section backdrop>
+    <Section>
       <Container>
         <PageHeader
           annotation="error 404"
@@ -34,7 +38,7 @@ export default function NotFound() {
 
         <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
           {routes.map((r) => (
-            <Link key={r.href} href={r.href} className={accentLink}>
+            <Link key={r.href} href={r.href} className={routeLink}>
               {r.label} →
             </Link>
           ))}
