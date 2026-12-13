@@ -1269,6 +1269,20 @@ test("the cpu-xray instrument switches kernels and profiles without console erro
   await expect(page.getByText(/32K L1d \/ 1024K L2/)).toBeVisible();
   await page.getByRole("button", { name: "Run xray-core (WASM)" }).click();
   await expect(page.getByText(/WASM XRAY-CORE/)).toBeVisible();
+  await page.getByRole("button", { name: "matmul_naive_vs_tiled" }).click();
+  await expect(
+    page.getByRole("heading", { name: /Empirical M2 Crossover Sweeps/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /Apple M2 matmul naive vs tiled/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "pointer_chase cliff (64K-64M)" })
+    .click();
+  await expect(
+    page.getByRole("img", { name: /Apple M2 pointer-chase latency/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/REFUSED \(CI\)/).first()).toBeVisible();
   // Invalid XRAYTR01 upload is explicitly refused by xray-core WASM decoder.
   await page.locator('input[type="file"]').setInputFiles({
     name: "bad.bin",
