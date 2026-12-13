@@ -1283,6 +1283,10 @@ test("the cpu-xray instrument switches kernels and profiles without console erro
     page.getByRole("img", { name: /Apple M2 pointer-chase latency/ }),
   ).toBeVisible();
   await expect(page.getByText(/REFUSED \(CI\)/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Demo .bin (WASM)" }).click();
+  await expect(
+    page.getByText(/Uploaded Trace \(demo-false-sharing\.bin\): 32 ops/),
+  ).toBeVisible();
   // Invalid XRAYTR01 upload is explicitly refused by xray-core WASM decoder.
   await page.locator('input[type="file"]').setInputFiles({
     name: "bad.bin",
