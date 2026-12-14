@@ -5,7 +5,8 @@ import { educationSchema, type Education } from "@/content/schema";
 export const education: Education[] = z.array(educationSchema).parse([
   {
     school: "Cornell University",
-    credential: "Electrical & Computer Engineering, Class of 2026",
+    credential:
+      "Computer Science; minors in Electrical & Computer Engineering and Business, Class of 2026",
     end: "2026",
     details: [
       "Coursework highlights: Fast Robots (ECE 4160), Advanced Computer Architecture (ECE 6750)",

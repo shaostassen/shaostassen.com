@@ -28,7 +28,7 @@ const claimLink = cn(accentLink, "w-fit text-foreground");
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "Cornell ECE engineer working across embedded systems, controls, ML/CV, and systems/HPC.",
+    "Cornell computer science graduate working across embedded systems, controls, ML/CV, and systems/HPC.",
   path: "/about",
 });
 
@@ -72,7 +72,7 @@ export default function AboutPage() {
             <Plate
               slug="portrait-formal"
               fig="00"
-              caption="Cornell ECE, Class of 2026."
+              caption="Cornell Computer Science, Class of 2026."
               sizes="(min-width: 1024px) 32vw, 100vw"
               aspect="4 / 5"
               priority
@@ -82,13 +82,14 @@ export default function AboutPage() {
             <Prose>
               <p>
                 I&apos;m Shao — an engineer who likes the layer where software
-                has to answer to physics. I studied electrical and computer
-                engineering at Cornell (Class of 2026), where my favorite work
-                involved making real hardware do difficult things: a
-                differential-drive robot that Kalman-filters its way past its
-                own sensor latency, the autonomous side of a 3&nbsp;lb combat
-                robot — I led the autonomy subteam at Cornell Combat Robotics —
-                and a sparse-matrix kernel pushed to ~21× speedup on 32 cores.
+                has to answer to physics. I studied computer science at Cornell
+                (Class of 2026, with minors in electrical and computer
+                engineering and business), where my favorite work involved
+                making real hardware do difficult things: a differential-drive
+                robot that Kalman-filters its way past its own sensor latency,
+                the autonomous side of a 3&nbsp;lb combat robot — I led the
+                autonomy subteam at Cornell Combat Robotics — and a
+                sparse-matrix kernel pushed to ~21× speedup on 32 cores.
               </p>
               <p>
                 From Fall 2024 through Spring 2026 I was an undergraduate

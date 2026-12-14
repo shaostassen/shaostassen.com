@@ -70,6 +70,11 @@ that verdict.**
 
 ## Plan amendments
 
+- **2026-12-14 (Shao): degree correction.** Major is Computer Science, with
+  minors in Electrical & Computer Engineering and Business. Updated in the
+  education data, the home hero, and the About description, caption and bio;
+  course codes (ECE 4160, ECE 6750) are course numbers and stay.
+
 - **2026-12-09 (Shao): Epic 15 — plain field and wayfinding.** Work from a
   local session built on a pre-E14 checkout was reconciled onto `main` at his
   direction: the E14 redesign is the base; the grid removal he asked for,

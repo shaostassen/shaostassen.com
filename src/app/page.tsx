@@ -52,11 +52,11 @@ export default async function Home() {
                 lede="I work where software meets hardware — control loops on microcontrollers, autonomous robots, and the ML systems that let them see."
               />
               <p className="animate-fade-up mt-6 max-w-xl leading-relaxed [animation-delay:120ms]">
-                Cornell ECE, Class of 2026. I led the autonomy subteam at
-                Cornell Combat Robotics, researched vision-language and
-                diffusion models for robot learning in the EmPRISE Lab, and now
-                write embedded software for medical devices at
-                Smith&nbsp;&amp;&nbsp;Nephew.
+                Cornell Computer Science, Class of 2026, with minors in ECE and
+                business. I led the autonomy subteam at Cornell Combat Robotics,
+                researched vision-language and diffusion models for robot
+                learning in the EmPRISE Lab, and now write embedded software for
+                medical devices at Smith&nbsp;&amp;&nbsp;Nephew.
               </p>
               <p className="animate-fade-up mt-4 font-mono text-sm text-muted [animation-delay:140ms]">
                 <span className="text-foreground">now</span>

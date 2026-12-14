@@ -432,7 +432,9 @@ test("projects filter deep-links via URL", async ({ page }) => {
 test("about page renders bio and evidence-linked skills", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("About");
-  await expect(page.getByText(/Cornell \(Class of 2026\)/)).toBeVisible();
+  await expect(
+    page.getByText(/computer science at Cornell \(Class of 2026/),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "What I work in" }),
   ).toBeVisible();
