@@ -7,6 +7,7 @@ track: individual
 tags: [Rust, C11, Microarchitecture, Cache, Branch Prediction, Assembly, React]
 timeframe: "2026"
 role: "Solo"
+repo: https://github.com/shaostassen/cpu-xray
 featured: false
 status: complete
 cover:
@@ -46,8 +47,8 @@ On `matmul_naive_vs_tiled` at `N = 128`, the simulator (`0.60×`) predicted `16�
 
 ## Result
 
-Across the exported 11-trial M2 calibration bundle (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−14.4%` (`2.97×` simulated vs. `3.47×` silicon, `t = 42.19`) and `pointer_chase` matched within `−24.1%` at `N = 65536` (`2.95×` vs. `3.89×`, `t = 45.15`). Across the capacity-cliff sweep (`2,097,152` fixed hops/trial), M2 stays flat inside `128 KiB` L1d (`1.91–1.96 ns/hop`, refused at `1.03×`), steps to `6.66 ns/hop` at `256 KiB` (`2.94×`, `sim = 3.18×`), and breaks past `16 MiB` L2 to `107.33 ns/hop` at `64 MiB` (**`37.09×`** vs. `2.89 ns/hop` sequential streaming). `xray-core` compiles to a `75 KiB` `wasm32-unknown-unknown` module powering live synthetic sweeps and client-side `XRAYTR01` `.bin` trace uploads, backed by `34` Rust unit tests.
+Across the exported 11-trial M2 calibration bundle (`clang 21.0.0 -O2`), `aos_vs_soa` matched within `−14.4%` (`2.97×` simulated vs. `3.47×` silicon, `t = 42.19`) and `pointer_chase` matched within `−24.1%` at `N = 65536` (`2.95×` vs. `3.89×`, `t = 45.15`). Across the capacity-cliff sweep (`2,097,152` fixed hops/trial), M2 stays flat inside `128 KiB` L1d (`1.91–1.96 ns/hop`, refused at `1.03×`), steps to `6.66 ns/hop` at `256 KiB` (`2.94×`, `sim = 3.18×`), and breaks past `16 MiB` L2 to `107.33 ns/hop` at `64 MiB` (**`37.09×`** vs. `2.89 ns/hop` sequential streaming). On an AMD Ryzen 9 9950X (`48 KiB` L1d / `1 MiB` L2 / `32 MiB/CCD` L3, `gcc 15.2 -O2`), `matmul` flips earlier at `N = 128` (`1.84×`, `t = 29.92`), `pointer_chase` separates all three cache tiers (`0.92 → 2.63 → 10.25 → 79.96 ns/hop` at `128 MiB`, `53.89×`), and `branch_threshold` stays `1.00×–1.24×` through `N = 4096` before collapsing past TAGE capacity at `N = 65536` (`9.75×`). `xray-core` compiles to a `75 KiB` `wasm32-unknown-unknown` module powering live synthetic sweeps and client-side `XRAYTR01` `.bin` trace uploads, backed by `34` Rust unit tests.
 
 ## What I'd do next
 
-Run `xray calibrate` on the Linux server to collect full `perf stat` hardware counter ground truth (`L1-dcache-load-misses`, `LLC-load-misses`, `branch-misses`) alongside the M2 wall-clock baseline, and calibrate an x86-64 Zen profile against those real PMU counters.
+Lower `kernel.perf_event_paranoid` on the Ryzen 9 9950X workstation (currently `4`, blocking `perf stat` `cpu-cycles:u`) and install `cargo`/`clang` there so `xray calibrate` can add a 3-level L3 tier to `X86_SERVER_APPROX` and pair wall-clock timings directly with hardware PMU miss counters.
