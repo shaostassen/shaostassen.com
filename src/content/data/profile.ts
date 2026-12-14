@@ -8,6 +8,7 @@ export const profile = {
   github: "https://github.com/shaostassen",
   linkedin: "https://www.linkedin.com/in/shaostassen",
   siteRepo: "https://github.com/shaostassen/shaostassen.com",
+  resume: "/resume.pdf",
 };
 
 // Photography now lives in content/data/photos.ts, keyed by slug and

@@ -19,6 +19,10 @@ export function Footer() {
             LinkedIn
           </a>
           <Dot />
+          <a href={profile.resume} className={mutedLink}>
+            resume
+          </a>
+          <Dot />
           <a href={profile.siteRepo} className={mutedLink}>
             source
           </a>
